@@ -1551,6 +1551,12 @@ html body #resultados .rep .big svg{width:40px;height:40px}
 html body #resultados .rep .nps{margin-top:8px;font-family:var(--font-title);font-weight:700;font-size:16px;background:#A0C818;color:#06563E;border:2px solid #06563E;border-radius:999px;padding:4px 12px}
 @media (max-width: 1000px){html body #resultados .aw-a{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width: 520px){html body #resultados .aw-a{grid-template-columns:minmax(0,1fr)}}
+/* mapa: lista mostra 5 estados + "Ver todos" */
+html body #lojas .rows{columns:1 !important}
+html body #lojas .rows.collapsed:not(.searching) li:nth-child(n+6){display:none !important}
+html body #lojas .lj-more{align-self:flex-start;margin:14px 0 0;background:none;border:0;padding:0;font-family:var(--font-title);font-weight:700;font-size:17px;color:#06563E;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+html body #lojas .lj-more:hover{text-decoration-thickness:2px}
+html body #lojas .lj-more[hidden]{display:none !important}
 /* faixa de números colada ao hero */
 body > section#estrutura.sec{padding:0 !important;background:#E1D7C8}
 body > section#estrutura .ms-grid{border-top:0 !important;border-bottom:0 !important}
@@ -1739,7 +1745,7 @@ body > section#estrutura .ms-txt{padding:32px 28px !important}
       <div class="list">
         <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="lj-search" type="search" placeholder="Buscar por cidade, bairro ou loja" aria-label="Buscar por cidade, bairro ou loja"></label>
         <div class="legend" role="group" aria-label="Mostrar no mapa"><button type="button" class="lg" data-t="lev" aria-pressed="true"><svg width="30" height="34" viewBox="0 0 28.7131 32.0261" aria-hidden="true" style="overflow:visible"><use href="#pinLev"/></svg>Lojas Lev</button><button type="button" class="lg" data-t="rede" aria-pressed="true"><svg width="30" height="34" viewBox="0 0 28.7131 32.0261" aria-hidden="true" style="overflow:visible"><use href="#pinRede"/></svg>Rede parceira</button></div>
-        <ul class="rows"><li data-uf="RJ" tabindex="0">Rio de Janeiro<span>47 lojas</span></li><li data-uf="SP" tabindex="0">São Paulo<span>43 lojas</span></li><li data-uf="GO" tabindex="0">Goiás<span>10 lojas</span></li><li data-uf="SC" tabindex="0">Santa Catarina<span>8 lojas</span></li><li data-uf="RS" tabindex="0">Rio Grande do Sul<span>8 lojas</span></li><li data-uf="MG" tabindex="0">Minas Gerais<span>7 lojas</span></li><li data-uf="PR" tabindex="0">Paraná<span>7 lojas</span></li><li data-uf="BA" tabindex="0">Bahia<span>4 lojas</span></li><li data-uf="MS" tabindex="0">Mato Grosso do Sul<span>4 lojas</span></li><li data-uf="PE" tabindex="0">Pernambuco<span>4 lojas</span></li><li data-uf="PI" tabindex="0">Piauí<span>4 lojas</span></li><li data-uf="CE" tabindex="0">Ceará<span>4 lojas</span></li><li data-uf="RN" tabindex="0">Rio Grande do Norte<span>3 lojas</span></li><li data-uf="MT" tabindex="0">Mato Grosso<span>3 lojas</span></li><li data-uf="ES" tabindex="0">Espírito Santo<span>2 lojas</span></li><li data-uf="AL" tabindex="0">Alagoas<span>2 lojas</span></li><li data-uf="SE" tabindex="0">Sergipe<span>2 lojas</span></li><li data-uf="DF" tabindex="0">Distrito Federal<span>2 lojas</span></li><li data-uf="PA" tabindex="0">Pará<span>1 loja</span></li><li data-uf="PB" tabindex="0">Paraíba<span>1 loja</span></li></ul>
+        <ul class="rows collapsed" id="lj-rows"><li data-uf="RJ" tabindex="0">Rio de Janeiro<span>47 lojas</span></li><li data-uf="SP" tabindex="0">São Paulo<span>43 lojas</span></li><li data-uf="GO" tabindex="0">Goiás<span>10 lojas</span></li><li data-uf="SC" tabindex="0">Santa Catarina<span>8 lojas</span></li><li data-uf="RS" tabindex="0">Rio Grande do Sul<span>8 lojas</span></li><li data-uf="MG" tabindex="0">Minas Gerais<span>7 lojas</span></li><li data-uf="PR" tabindex="0">Paraná<span>7 lojas</span></li><li data-uf="BA" tabindex="0">Bahia<span>4 lojas</span></li><li data-uf="MS" tabindex="0">Mato Grosso do Sul<span>4 lojas</span></li><li data-uf="PE" tabindex="0">Pernambuco<span>4 lojas</span></li><li data-uf="PI" tabindex="0">Piauí<span>4 lojas</span></li><li data-uf="CE" tabindex="0">Ceará<span>4 lojas</span></li><li data-uf="RN" tabindex="0">Rio Grande do Norte<span>3 lojas</span></li><li data-uf="MT" tabindex="0">Mato Grosso<span>3 lojas</span></li><li data-uf="ES" tabindex="0">Espírito Santo<span>2 lojas</span></li><li data-uf="AL" tabindex="0">Alagoas<span>2 lojas</span></li><li data-uf="SE" tabindex="0">Sergipe<span>2 lojas</span></li><li data-uf="DF" tabindex="0">Distrito Federal<span>2 lojas</span></li><li data-uf="PA" tabindex="0">Pará<span>1 loja</span></li><li data-uf="PB" tabindex="0">Paraíba<span>1 loja</span></li></ul><button type="button" class="lj-more" id="lj-more" aria-controls="lj-rows" aria-expanded="false">Ver todos os 20 estados <span aria-hidden="true">↓</span></button>
         <p class="muted" style="font-size:14px"><span id="lj-count">166 lojas em 20 estados</span></p><p id="lj-empty" class="muted" style="font-size:15px" hidden>Nenhuma cidade encontrada.</p>
       </div>
     </div>
@@ -2039,6 +2045,16 @@ function run(){tick=false;if(!mq.matches){L.forEach(function(a){a[0].style.trans
 addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(run)}},{passive:true});
 addEventListener('resize',run);run();
 var oc=window.levClean;window.levClean=function(r){if(oc)oc(r);r.querySelectorAll('#depoimentos [style]').forEach(function(e){e.style.translate='';if(!e.getAttribute('style'))e.removeAttribute('style')})};
+})();
+</script>
+<script>
+(function(){var ul=document.getElementById('lj-rows'),b=document.getElementById('lj-more'),q=document.getElementById('lj-search');if(!ul||!b)return;
+var n=ul.children.length;
+function lbl(){var open=!ul.classList.contains('collapsed');b.innerHTML=open?'Mostrar menos <span aria-hidden="true">↑</span>':'Ver todos os '+n+' estados <span aria-hidden="true">↓</span>';b.setAttribute('aria-expanded',open)}
+b.addEventListener('click',function(){ul.classList.toggle('collapsed');lbl()});
+if(q)q.addEventListener('input',function(){var s=!!q.value.trim();ul.classList.toggle('searching',s);b.hidden=s});
+lbl();
+var oc=window.levClean;window.levClean=function(r){if(oc)oc(r);var u=r.querySelector('#lj-rows');if(u){u.classList.add('collapsed');u.classList.remove('searching')}var bb=r.querySelector('#lj-more');if(bb){bb.hidden=false;bb.setAttribute('aria-expanded','false')}};
 })();
 </script>
 </body>
