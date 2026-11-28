@@ -1557,6 +1557,16 @@ html body #lojas .rows.collapsed:not(.searching) li:nth-child(n+6){display:none 
 html body #lojas .lj-more{align-self:flex-start;margin:14px 0 0;background:none;border:0;padding:0;font-family:var(--font-title);font-weight:700;font-size:17px;color:#06563E;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 html body #lojas .lj-more:hover{text-decoration-thickness:2px}
 html body #lojas .lj-more[hidden]{display:none !important}
+/* formulário: opção A (benefícios + tipo de loja) */
+html body #cadastro .cad-ben{list-style:none;padding:0;margin:28px 0 0;display:flex;flex-direction:column;gap:12px}
+html body #cadastro .cad-ben li{display:flex;align-items:center;gap:12px;font-weight:600;font-size:18px;color:#06563E}
+html body #cadastro .cad-ben svg{flex:none}
+html body .mf-yn.mf-chips{display:flex !important;flex-wrap:wrap;gap:10px}
+html body .mf-yn.mf-chips button{min-width:0 !important;height:44px !important;padding:0 16px !important;font-size:16px !important;font-weight:600 !important}
+html body .mf-time{font-size:15px;color:#5F5F5F}
+html body #cadastro .mf-step.on:not(.mf-done) ~ .x{}
+html body .mf-yn.mf-chips button{flex:0 0 auto !important;white-space:nowrap !important;width:auto !important}
+@media (max-width: 480px){html body .mf-yn.mf-chips{gap:8px}html body .mf-yn.mf-chips button{height:40px !important;padding:0 14px !important;font-size:15px !important}}
 /* faixa de números colada ao hero */
 body > section#estrutura.sec{padding:0 !important;background:#E1D7C8}
 body > section#estrutura .ms-grid{border-top:0 !important;border-bottom:0 !important}
@@ -1750,7 +1760,7 @@ body > section#estrutura .ms-txt{padding:32px 28px !important}
 
 <section id="cadastro" class="sec">
   <div class="wrap">
-    <div class="head head-c"><h2 class="h2">Tem Lev.<br>Tem negócio</h2><p class="head-sub">Cadastre sua loja e nossa equipe entrará em contato para apresentar as oportunidades e condições para revender Lev.</p></div>
+    <div class="head head-c"><h2 class="h2">Tem Lev.<br>Tem negócio</h2><p class="head-sub">Cadastre sua loja e nossa equipe entrará em contato para apresentar as oportunidades e condições para revender Lev.</p><ul class="cad-ben"><li><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#A0C818" stroke="#06563E" stroke-width="2"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#06563E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Retorno do nosso time em até 5 dias úteis</span></li><li><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#A0C818" stroke="#06563E" stroke-width="2"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#06563E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sem custo para se cadastrar</span></li><li><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#A0C818" stroke="#06563E" stroke-width="2"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#06563E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Condições especiais para novos parceiros</span></li></ul></div>
     <form class="card form mf" novalidate>
       <div class="mf-prog" aria-hidden="true">
         <div class="mf-seg on"><i></i><span>01 · Sua loja</span></div>
@@ -1759,7 +1769,7 @@ body > section#estrutura .ms-txt{padding:32px 28px !important}
       </div>
       <div class="mf-steps">
         <div class="mf-step on" data-step="1">
-          <fieldset class="mf-q"><legend>Sua empresa é do setor de bicicletas?</legend><div class="mf-yn" data-name="setor"><button type="button" aria-pressed="false" data-v="sim">Sim</button><button type="button" aria-pressed="false" data-v="nao">Não</button></div></fieldset>
+          <fieldset class="mf-q"><legend>Qual é o seu tipo de loja?</legend><div class="mf-yn mf-chips" data-name="setor"><button type="button" aria-pressed="false" data-v="Bicicletaria">Bicicletaria</button><button type="button" aria-pressed="false" data-v="Mobilidade elétrica">Mobilidade elétrica</button><button type="button" aria-pressed="false" data-v="Esporte e outdoor">Esporte e outdoor</button><button type="button" aria-pressed="false" data-v="Motos">Motos</button><button type="button" aria-pressed="false" data-v="Lifestyle e casa">Lifestyle e casa</button><button type="button" aria-pressed="false" data-v="Outro">Outro</button></div></fieldset>
           <fieldset class="mf-q"><legend>Possui loja física?</legend><div class="mf-yn" data-name="loja"><button type="button" aria-pressed="false" data-v="sim">Sim</button><button type="button" aria-pressed="false" data-v="nao">Não</button></div></fieldset>
         </div>
         <div class="mf-step" data-step="2" hidden>
@@ -1783,7 +1793,7 @@ body > section#estrutura .ms-txt{padding:32px 28px !important}
       <div class="mf-nav">
         <button type="button" class="mf-back" hidden>Voltar</button>
         <button type="submit" class="pill mf-next cta-tag" disabled>Continuar<span class="ca"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"></path></svg></span></button>
-      </div>
+      <span class="mf-time">Leva menos de 2 minutos</span></div>
     </form>
   </div>
 </section>
