@@ -1272,7 +1272,7 @@ html body .cta-tag.cta-ghost:hover{background:#F5F1EA !important}
 html body .cta-tag.cta-ghost svg{width:16px;height:16px}
 html body #cadastro .cta-tag.mf-next:disabled{transform:none !important;box-shadow:5px 5px 0 #06563E !important;cursor:not-allowed}
 /* ===== sem cantos curvos na página (círculos de ícone mantidos) ===== */
-html body *:not(.nib):not(.pbtn):not(.vc-ic):not(.dc-av):not(.kb-card):not(.card.eco):not(.vc):not(.dc):not(.cta-tag):not(.dq-box):not(.mq-pill):not(.awa):not(.awa-logo):not(.nps):not(.ct-img):not(.cc):not(.cc-chip):not(.pn-card):not(.sq):not(.card.form):not(.mf-f input):not(.mf-yn button):not(.mf-list):not(.wrap.contact):not(.search):not(#lev-edit-bar):not(#lev-edit-bar *){border-radius:0 !important}
+html body *:not(.nib):not(.pbtn):not(.vc-ic):not(.dc-av):not(.kb-card):not(.card.eco):not(.vc):not(.dc):not(.cta-tag):not(.dq-box):not(.mq-pill):not(.kc-strip):not(.kc-ic):not(.awa):not(.awa-logo):not(.nps):not(.ct-img):not(.cc):not(.cc-chip):not(.pn-card):not(.sq):not(.card.form):not(.mf-f input):not(.mf-yn button):not(.mf-list):not(.wrap.contact):not(.search):not(#lev-edit-bar):not(#lev-edit-bar *){border-radius:0 !important}
 html body .topo .nav.navg{border-radius:0 !important}
 /* ===== Por que a Lev: opção B (cores da paleta + ondas no card) ===== */
 html body #estrutura .kb{transform:none !important;width:100% !important;max-width:none !important;list-style:none;margin:0 !important;padding:0 !important;display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:16px !important;border:0 !important;background:none !important}
@@ -1567,6 +1567,17 @@ html body .mf-time{font-size:15px;color:#5F5F5F}
 html body #cadastro .mf-step.on:not(.mf-done) ~ .x{}
 html body .mf-yn.mf-chips button{flex:0 0 auto !important;white-space:nowrap !important;width:auto !important}
 @media (max-width: 480px){html body .mf-yn.mf-chips{gap:8px}html body .mf-yn.mf-chips button{height:40px !important;padding:0 14px !important;font-size:15px !important}}
+/* ===== Por que revender Lev: faixa única (opção C) ===== */
+html body #estrutura .kc-strip{list-style:none;margin:0 !important;padding:0 !important;width:100% !important;max-width:none !important;transform:none !important;display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:0 !important;background:#F5F1EA;border:2px solid #06563E !important;border-radius:22px;overflow:hidden}
+html body #estrutura .kc{display:flex;gap:16px;align-items:flex-start;padding:30px 24px;min-width:0}
+html body #estrutura .kc + .kc{border-left:2px solid #06563E}
+html body #estrutura .kc-ic{flex:none;width:52px;height:52px;border-radius:12px;background:#A0C818;border:2px solid #06563E;display:flex;align-items:center;justify-content:center}
+html body #estrutura .kc-ic svg{width:30px;height:30px}
+html body #estrutura .kc .ms-n{margin:0 !important;font-family:var(--font-title) !important;font-weight:900 !important;font-size:clamp(30px,3.2vw,44px) !important;line-height:1 !important;letter-spacing:-.02em;text-transform:uppercase;color:#06563E !important;white-space:nowrap}
+html body #estrutura .kc .ms-n small{font-size:1em !important;font-weight:900;margin-left:.15em;color:inherit}
+html body #estrutura .kc-t{margin:8px 0 0;font-size:16px;line-height:1.35;color:#06563E}
+@media (max-width: 1000px){html body #estrutura .kc-strip{grid-template-columns:repeat(2,minmax(0,1fr)) !important}html body #estrutura .kc:nth-child(3){border-left:0}html body #estrutura .kc:nth-child(n+3){border-top:2px solid #06563E}}
+@media (max-width: 520px){html body #estrutura .kc-strip{grid-template-columns:minmax(0,1fr) !important}html body #estrutura .kc + .kc{border-left:0;border-top:2px solid #06563E}}
 /* faixa de números colada ao hero */
 body > section#estrutura.sec{padding:0 !important;background:#E1D7C8}
 body > section#estrutura .ms-grid{border-top:0 !important;border-bottom:0 !important}
@@ -1646,7 +1657,7 @@ body > section#estrutura .ms-txt{padding:32px 28px !important}
 <section id="estrutura" class="sec">
   <div class="wrap">
     <div class="head head-c"><h2 class="h2">Por que revender Lev</h2><p class="head-sub">A Lev é líder em e-bikes no Brasil, com produtos desejados, marca consolidada e uma demanda que só cresce. Sua loja começa com um nome que o cliente já procura.</p></div>
-    <ul class="ms-grid kb"><li class="kb-card"><p class="kb-tag">Tradição</p><div class="kb-bot"><p class="ms-n">16<small>anos</small></p><p class="kb-l">de especialistas em mobilidade elétrica</p></div></li><li class="kb-card"><p class="kb-tag">Clientes Lev</p><div class="kb-bot"><p class="ms-n">+100<small>mil</small></p><p class="kb-l">pessoas pedalando com a gente</p></div></li><li class="kb-card"><p class="kb-tag">Crescimento</p><div class="kb-bot"><p class="ms-n">+48<small>%</small></p><p class="kb-l">de crescimento médio em 5 anos</p></div></li><li class="kb-card"><p class="kb-tag">Reputação</p><div class="kb-bot"><p class="ms-n">4,8<small>★</small></p><p class="kb-l">de nota no Google</p></div></li></ul>
+    <ul class="ms-grid kc-strip"><li class="kc"><span class="kc-ic"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="12" width="48" height="44" rx="6" fill="#F5F1EA" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 26h48M20 6v12M44 6v12" fill="none" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 38h6M36 38h6M22 46h6" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><p class="ms-n">16<small>anos</small></p><p class="kc-t">em mobilidade elétrica</p></div></li><li class="kc"><span class="kc-ic"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="44" cy="24" r="7" fill="#F5F1EA" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 52c1-8 5-13 11-13s11 5 11 13z" fill="#F5F1EA" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="22" r="9" fill="#F5F1EA" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 54c0-10 7-17 16-17s16 7 16 17z" fill="#F5F1EA" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><p class="ms-n">+100<small>mil</small></p><p class="kc-t">clientes pedalando Lev</p></div></li><li class="kc"><span class="kc-ic"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 54h48" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="12" y="38" width="9" height="14" rx="1" fill="#F5F1EA" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="27" y="28" width="9" height="24" rx="1" fill="#F5F1EA" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="42" y="18" width="9" height="34" rx="1" fill="#F5F1EA" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 24l14-10 8 5 16-11M42 8h8v8" fill="none" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><p class="ms-n">+48<small>%</small></p><p class="kc-t">de crescimento médio em 5 anos</p></div></li><li class="kc"><span class="kc-ic"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6l7.6 15.5 17.1 2.5-12.4 12 2.9 17L32 45l-15.2 8 2.9-17-12.4-12 17.1-2.5z" fill="#F5F1EA" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><p class="ms-n">4,8<small>★</small></p><p class="kc-t">de avaliação no Google</p></div></li></ul>
   </div>
 </section>
 
@@ -1888,7 +1899,7 @@ body > section#estrutura .ms-txt{padding:32px 28px !important}
     tr.addEventListener('scroll',function(){window.requestAnimationFrame(upd);},{passive:true});
     window.addEventListener('resize',upd); upd();
   }
-  var sel=['.beneficios .ben','.sec:not(#faq):not(#contato) .head','.phead','.plist .ps','.est-sq .sq','#lojas .card.rede','.stats>div','.aw-grid .sq','#resultados .awa','.dq','#cadastro .form','.vc','.kb-card','.op-card','.pn-card','.bn-wrap','.bento-grid .card.eco','#ecossistema .cc','.pq-list li','.stats-one','.op-txt','.pq-txt'];
+  var sel=['.beneficios .ben','.sec:not(#faq):not(#contato) .head','.phead','.plist .ps','.est-sq .sq','#lojas .card.rede','.stats>div','.aw-grid .sq','#resultados .awa','.dq','#cadastro .form','.vc','#estrutura .kc-strip','.op-card','.pn-card','.bn-wrap','.bento-grid .card.eco','#ecossistema .cc','.pq-list li','.stats-one','.op-txt','.pq-txt'];
   var els=[];
   sel.forEach(function(s){ [].slice.call(document.querySelectorAll(s)).forEach(function(el){ if(els.indexOf(el)>-1) return; el.classList.add('reveal');
     var sib=[].slice.call(el.parentNode.children).filter(function(x){return x.matches(s);}); var i=sib.indexOf(el); el.style.setProperty('--d',(Math.min(i,5)*0.1)+'s'); els.push(el); }); });
