@@ -1,11 +1,11 @@
-import {AbsoluteFill, OffthreadVideo, interpolate, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
+import {AbsoluteFill, Audio, Sequence, OffthreadVideo, interpolate, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
 import {loadFont} from '@remotion/google-fonts/Quicksand';
 
 const {fontFamily} = loadFont('normal', {weights: ['700'], subsets: ['latin']});
 
 // Réplica do reels de referência: uma cena única (cachorra largada na manta),
 // câmera se aproximando devagar do rosto, texto fixo centralizado do início ao fim.
-export const PREGUICA_FRAMES = 196; // 6,53 s a 30 fps, mesma duração do original
+export const PREGUICA_FRAMES = 225; // 7,5 s a 30 fps (original tem 6,5 s; estendido para caber a locução)
 
 const textStyle: React.CSSProperties = {
   fontFamily, fontWeight: 700, fontSize: 56, lineHeight: 1.22,
@@ -25,6 +25,9 @@ export const Preguica: React.FC = () => {
       <AbsoluteFill style={{transform: `translateY(${y}px) scale(${zoom})`, transformOrigin: '50% 58%'}}>
         <OffthreadVideo src={staticFile('preguica.mp4')} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
       </AbsoluteFill>
+      <Sequence from={9}>
+        <Audio src={staticFile('locucao.wav')} />
+      </Sequence>
       <div style={{position: 'absolute', left: 90, right: 90, top: 1190}}>
         <div style={textStyle}>
           Quando ouço:<br />
