@@ -1272,7 +1272,7 @@ html body .cta-tag.cta-ghost:hover{background:#F5F1EA !important}
 html body .cta-tag.cta-ghost svg{width:16px;height:16px}
 html body #cadastro .cta-tag.mf-next:disabled{transform:none !important;box-shadow:5px 5px 0 #06563E !important;cursor:not-allowed}
 /* ===== sem cantos curvos na página (círculos de ícone mantidos) ===== */
-html body *:not(.nib):not(.pbtn):not(.vc-ic):not(.dc-av):not(.kb-card):not(.card.eco):not(.vc):not(.dc):not(.cta-tag):not(.dq-box):not(.mq-pill):not(.kc-strip):not(.kc-ic):not(.awa):not(.awa-logo):not(.nps):not(.ct-img):not(.cc):not(.cc-chip):not(.pn-card):not(.sq):not(.card.form):not(.mf-f input):not(.mf-yn button):not(.mf-list):not(.wrap.contact):not(.search):not(.lnav):not(.fab-stat):not(.hz-bar):not(.hz-fill):not(#lev-edit-bar):not(#lev-edit-bar *){border-radius:0 !important}
+html body *:not(.nib):not(.pbtn):not(.vc-ic):not(.dc-av):not(.kb-card):not(.card.eco):not(.vc):not(.dc):not(.cta-tag):not(.dq-box):not(.mq-pill):not(.kc-strip):not(.kc-ic):not(.awa):not(.awa-logo):not(.nps):not(.ct-img):not(.cc):not(.cc-chip):not(.pn-card):not(.sq):not(.card.form):not(.mf-f input):not(.mf-yn button):not(.mf-list):not(.wrap.contact):not(.search):not(.lj-n):not(.lnav):not(.fab-stat):not(.hz-bar):not(.hz-fill):not(#lev-edit-bar):not(#lev-edit-bar *){border-radius:0 !important}
 html body .topo .nav.navg{border-radius:0 !important}
 /* ===== Por que a Lev: opção B (cores da paleta + ondas no card) ===== */
 html body #estrutura .kb{transform:none !important;width:100% !important;max-width:none !important;list-style:none;margin:0 !important;padding:0 !important;display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:16px !important;border:0 !important;background:none !important}
@@ -1713,6 +1713,10 @@ body > section#lojas .card.rede .map svg{margin-top:-6px;max-height:none}
 html body #estrutura .mani mark,html body #estrutura .mani mark.in{background:none !important;padding:0 !important}
 /* mapa: sem lista de estados, "ver todos" e contador */
 html body #lojas #lj-rows,html body #lojas #lj-more,html body #lojas .list p.muted:has(#lj-count){display:none !important}
+/* mapa: contagem por tipo na legenda, só ao digitar */
+html body #lojas .lg .lj-n{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 8px;margin-left:8px;background:#A0C818;border:2px solid #06563E;border-radius:999px !important;font:800 13px/1 var(--font-title);color:#06563E;animation:lj-in .3s ease both}
+html body #lojas .lg .lj-n[hidden]{display:none !important}
+@keyframes lj-in{from{opacity:0;translate:0 4px}to{opacity:1;translate:0 0}}
 /* faixa de números colada ao hero */
 body > section#estrutura.sec{padding:0 !important;background:#E1D7C8}
 body > section#estrutura .ms-grid{border-top:0 !important;border-bottom:0 !important}
@@ -2038,6 +2042,7 @@ html body > section#contato .ct-b.mo-in .ct-img::before{--cs:1}
   var chips=[].slice.call(sec.querySelectorAll('.lg'));
   var cnt=document.getElementById('lj-count'), empty=document.getElementById('lj-empty'), q=document.getElementById('lj-search');
   var show={lev:true,rede:true}, hov=null;
+  chips.forEach(function(c){var n=document.createElement('span');n.className='lj-n';n.hidden=true;n.setAttribute('aria-live','polite');c.appendChild(n);c._n=n;});
   function norm(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
   var idx=L.map(function(s){return norm(s.n+' '+s.a+' '+s.u+' '+(UF[s.u]||''));});
   function vis(i){var s=L[i]; if(!show[s.t]) return false; var v=norm(q&&q.value); return !v||idx[i].indexOf(v)>-1;}
@@ -2049,6 +2054,8 @@ html body > section#contato .ct-b.mo-in .ct-img::before{--cs:1}
     rows.forEach(function(r){var u=r.getAttribute('data-uf'), k=per[u]||0; if(k) states++; r.style.display=k?'':'none';
       r.querySelector('span').textContent=k+(k===1?' loja':' lojas'); r.classList.toggle('on',hov===u);});
     cnt.textContent=total+(total===1?' loja':' lojas')+' em '+states+(states===1?' estado':' estados'); empty.hidden=total>0;
+    var v=norm(q&&q.value), pt={lev:0,rede:0}; if(v) L.forEach(function(s,i){if(idx[i].indexOf(v)>-1) pt[s.t]++;});
+    chips.forEach(function(c){if(!c._n) return; c._n.textContent=pt[c.dataset.t]; c._n.hidden=!v;});
   }
   rows.forEach(function(r){var u=r.getAttribute('data-uf');
     r.addEventListener('mouseenter',function(){hov=u;render();}); r.addEventListener('mouseleave',function(){hov=null;render();});
@@ -2364,7 +2371,7 @@ addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(r
 addEventListener('resize',setup);if(mq.addEventListener)mq.addEventListener('change',setup);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(setup);
 addEventListener('load',setup);setup();
-var oc=window.levClean;window.levClean=function(r){if(oc)oc(r);var s=r.querySelector('#parceria');if(s)s.style.height='';var g=r.querySelector('#parceria .vc-grid');if(g)g.style.transform='';var b=r.querySelector('#parceria .hz-bar');if(b)b.style.removeProperty('--pr')};
+var oc=window.levClean;window.levClean=function(r){if(oc)oc(r);r.querySelectorAll('#lojas .lg .lj-n').forEach(function(e){e.remove()});var s=r.querySelector('#parceria');if(s)s.style.height='';var g=r.querySelector('#parceria .vc-grid');if(g)g.style.transform='';var b=r.querySelector('#parceria .hz-bar');if(b)b.style.removeProperty('--pr')};
 })();
 </script>
 </body>
