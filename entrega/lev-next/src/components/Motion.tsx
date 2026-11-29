@@ -1,10 +1,10 @@
 "use client";
 
-import { fontsReady, gsap, MQ, ScrollTrigger, SplitText, useIsoLayoutEffect } from "@/lib/gsap";
+import { fontsReady, gsap, MQ, ScrollTrigger, useIsoLayoutEffect } from "@/lib/gsap";
 
 /**
  * Animações de entrada compartilhadas, ligadas por atributo no HTML:
- *   data-split      título revelado por máscara, linha a linha
+ *   data-split      título revelado por máscara
  *   data-fade       sobe e aparece (valor opcional = atraso em segundos)
  *   data-stagger    filhos entram em cascata
  *   data-clip       imagem revelada por máscara, com escala suave
@@ -18,26 +18,14 @@ export default function Motion() {
       const all = <T extends Element = HTMLElement>(selector: string) => gsap.utils.toArray<T>(selector);
       const once = (trigger: Element, start = "top 88%"): ScrollTrigger.Vars => ({ trigger, start, once: true });
 
-      // os títulos ficam ocultos até a fonte chegar; só então são divididos em linhas e revelados
-      const titles = all("[data-split]");
-      const splits: SplitText[] = [];
-      let alive = true;
-      gsap.set(titles, { autoAlpha: 0 });
-      fontsReady().then(() => {
-        if (!alive) return;
-        gsap.set(titles, { autoAlpha: 1 });
-        titles.forEach((el) =>
-          splits.push(
-            SplitText.create(el, {
-              type: "lines",
-              mask: "lines",
-              linesClass: "ln",
-              autoSplit: true,
-              onSplit: (self) => gsap.from(self.lines, { yPercent: 105, duration: 0.9, ease: "power3.out", stagger: 0.08, scrollTrigger: once(el) }),
-            }),
-          ),
+      // título revelado por máscara, de cima para baixo, como um bloco só:
+      // a quebra de linha fica por conta do navegador e nunca depende do carregamento da fonte
+      all("[data-split]").forEach((el) => {
+        gsap.fromTo(
+          el,
+          { clipPath: "inset(0% 0% 100% 0%)", y: 28 },
+          { clipPath: "inset(0% 0% -10% 0%)", y: 0, duration: 1, ease: "power3.out", clearProps: "clipPath,transform", scrollTrigger: once(el) },
         );
-        ScrollTrigger.refresh();
       });
 
       all(".rule:not(.hero-rule)").forEach((el) => {
@@ -59,11 +47,27 @@ export default function Motion() {
         if (image) tl.from(image, { scale: 1.16, duration: 1.4, ease: "power2.out" }, 0);
       });
 
-      return () => {
-        alive = false;
-        splits.forEach((s) => s.revert());
-        gsap.set(titles, { clearProps: "opacity,visibility" });
-      };
+    });
+
+    // trava: nenhum título passa de duas linhas. Se passar, a fonte encolhe até caber (piso de 22px).
+    const fit = () => {
+      document.querySelectorAll<HTMLElement>(".h2, .hero-title, .fab-title").forEach((el) => {
+        el.style.fontSize = "";
+        let size = parseFloat(getComputedStyle(el).fontSize);
+        const lines = () => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
+        while (lines() > 2 && size > 22) el.style.fontSize = `${--size}px`;
+      });
+    };
+    fit();
+    let fitTimer = 0;
+    const onResize = () => {
+      window.clearTimeout(fitTimer);
+      fitTimer = window.setTimeout(fit, 150);
+    };
+    window.addEventListener("resize", onResize);
+    fontsReady().then(() => {
+      fit();
+      ScrollTrigger.refresh();
     });
 
     // os gatilhos são criados por componente; reordena pela posição na página e recalcula
@@ -75,6 +79,8 @@ export default function Motion() {
 
     return () => {
       window.removeEventListener("load", refresh);
+      window.removeEventListener("resize", onResize);
+      window.clearTimeout(fitTimer);
       mm.revert();
     };
   }, []);

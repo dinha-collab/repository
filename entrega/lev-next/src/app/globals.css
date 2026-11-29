@@ -104,10 +104,7 @@ h3 {
   font-size: clamp(34px, 4.6vw, 64px);
   line-height: 1.05;
   max-width: 800px;
-}
-.ln-mask {
-  padding-bottom: 0.14em;
-  margin-bottom: -0.14em;
+  text-wrap: balance;
 }
 .rule {
   display: block;
@@ -430,7 +427,8 @@ h3 {
   font-weight: 900;
   font-size: clamp(40px, 6.2vw, 88px);
   line-height: 1;
-  max-width: 8.2em;
+  max-width: min(100%, 780px);
+  text-wrap: balance;
 }
 .hero-rule {
   background: var(--light);
@@ -697,7 +695,8 @@ h3 {
   align-items: end;
 }
 .fab-title {
-  max-width: 11em;
+  max-width: 660px;
+  text-wrap: balance;
   font-weight: 900;
   font-size: clamp(34px, 4.4vw, 60px);
   line-height: 1.05;
@@ -1450,7 +1449,7 @@ h3 {
   background: var(--l);
 }
 .ct-title {
-  max-width: 11em;
+  max-width: none;
   font-size: clamp(32px, 4vw, 56px);
 }
 .ct-ctas {
@@ -1488,6 +1487,7 @@ h3 {
 @media (max-width: 900px) {
   .ct {
     grid-template-columns: minmax(0, 1fr);
+    padding: 24px 22px 26px;
   }
   .ct-img {
     max-width: 240px;

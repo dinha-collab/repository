@@ -41,7 +41,7 @@ Tudo respeita `prefers-reduced-motion`: com a opção ativa no sistema nada anim
 | Efeito | Onde | Arquivo |
 |---|---|---|
 | Parallax | foto do hero e foto da fábrica | `Hero.tsx`, `Fabrica.tsx` |
-| Reveal com máscara | títulos, linha a linha (SplitText) e fotos dos prêmios (clip-path) | `Motion.tsx` |
+| Reveal com máscara | títulos e fotos dos prêmios (clip-path) | `Motion.tsx` |
 | Scale suave | hero ao carregar, fábrica durante a rolagem, mapa ao entrar | `Hero.tsx`, `Fabrica.tsx`, `Mapa.tsx` |
 | Pin | manifesto (leitura palavra a palavra), oportunidades e suporte (cards na horizontal) | `Manifesto.tsx`, `HScroll.tsx` |
 | Vidro | header fixo translúcido | `Header.tsx` |
@@ -57,6 +57,8 @@ As media queries ficam em `src/lib/gsap.ts`.
 - **Pin horizontal** só em telas largas e com altura a partir de 700px. No mobile, as mesmas filas viram carrossel por gesto, com encaixe e barra de progresso.
 - **Manifesto** prende a tela no desktop. No mobile acende junto com a rolagem, sem prender.
 - Hover com sombra dura só em dispositivos com mouse.
+
+Títulos nunca passam de duas linhas: se passarem, `Motion.tsx` reduz a fonte até caber, com piso de 22px.
 
 ## Identidade
 

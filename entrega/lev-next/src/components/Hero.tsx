@@ -1,10 +1,10 @@
 "use client";
 
 import { useRef } from "react";
-import { fontsReady, gsap, MQ, SplitText, useGsap } from "@/lib/gsap";
+import { gsap, MQ, useGsap } from "@/lib/gsap";
 import { hero } from "@/data/content";
 
-/** Abertura: foto com escala suave e parallax, título revelado por máscara linha a linha. */
+/** Abertura: foto com escala suave e parallax, título revelado por máscara. */
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
 
@@ -16,31 +16,16 @@ export default function Hero() {
 
       gsap.from(media, { scale: 1.14, duration: 1.8, ease: "power2.out" });
       gsap.from(rest, { y: 24, autoAlpha: 0, duration: 0.8, ease: "power2.out", stagger: 0.1, delay: 0.55 });
-      // o título espera a fonte para ser dividido em linhas
-      let split: SplitText | undefined;
-      let alive = true;
-      gsap.set(title, { autoAlpha: 0 });
-      fontsReady().then(() => {
-        if (!alive) return;
-        gsap.set(title, { autoAlpha: 1 });
-        split = SplitText.create(title, {
-          type: "lines",
-          mask: "lines",
-          linesClass: "ln",
-          autoSplit: true,
-          onSplit: (self) => gsap.from(self.lines, { yPercent: 105, duration: 1, ease: "power3.out", stagger: 0.1 }),
-        });
-      });
+      gsap.fromTo(
+        title,
+        { clipPath: "inset(0% 0% 100% 0%)", y: 36 },
+        { clipPath: "inset(0% 0% -10% 0%)", y: 0, duration: 1.1, ease: "power3.out", delay: 0.15, clearProps: "clipPath,transform" },
+      );
 
       // parallax: a foto desce mais devagar que a página, o texto sai um pouco antes
       gsap.to(media, { yPercent: 12, ease: "none", scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true } });
       gsap.to(q(".hero-in"), { y: -48, autoAlpha: 0.2, ease: "none", scrollTrigger: { trigger: root.current, start: "55% top", end: "bottom top", scrub: true } });
 
-      return () => {
-        alive = false;
-        split?.revert();
-        gsap.set(title, { clearProps: "opacity,visibility" });
-      };
     });
   });
 
