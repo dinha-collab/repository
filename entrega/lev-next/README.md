@@ -44,7 +44,7 @@ Tudo respeita `prefers-reduced-motion`: com a opção ativa no sistema nada anim
 | Reveal com máscara | títulos, linha a linha (SplitText) e fotos dos prêmios (clip-path) | `Motion.tsx` |
 | Scale suave | hero ao carregar, fábrica durante a rolagem, mapa ao entrar | `Hero.tsx`, `Fabrica.tsx`, `Mapa.tsx` |
 | Pin | manifesto (leitura palavra a palavra), oportunidades e suporte (cards na horizontal) | `Manifesto.tsx`, `HScroll.tsx` |
-| Glassmorphism | painel de vidro sobre a foto da fábrica e header | `Fabrica.tsx`, `Header.tsx` |
+| Vidro | header fixo translúcido | `Header.tsx` |
 | Pins do mapa | 166 pins caem do centro para fora | `Mapa.tsx` |
 
 As entradas genéricas são ligadas por atributo no HTML, sem código por elemento:
