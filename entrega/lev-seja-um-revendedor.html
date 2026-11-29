@@ -1674,6 +1674,9 @@ body > section#parceria .hz-bar{display:none;height:6px;border:1.5px solid #0656
 body > section#parceria .hz-fill{display:block;height:100%;width:calc(var(--pr,0)*100%);background:#06563E;border-radius:9px !important}
 html.hz-on body > section#parceria .hz-bar{display:block}
 @media (max-height: 700px){html.hz-on body > section#parceria .sec-cta{display:none !important} html.hz-on body > section#parceria .head-sub{display:none}}
+/* subtítulos à esquerda com a mesma largura dos títulos */
+html body > section:is(#ecossistema,#parceria,#resultados,#lojas,#cadastro) .head .head-sub{max-width:960px !important}
+html.hz-on body > section#parceria .head-sub{max-width:960px !important}
 /* faixa de números colada ao hero */
 body > section#estrutura.sec{padding:0 !important;background:#E1D7C8}
 body > section#estrutura .ms-grid{border-top:0 !important;border-bottom:0 !important}
