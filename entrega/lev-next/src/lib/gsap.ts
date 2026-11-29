@@ -41,4 +41,14 @@ export function useGsap(
   }, deps);
 }
 
+/**
+ * Resolve quando as fontes da marca estão prontas (ou após 2,5s, para nunca travar).
+ * Títulos só podem ser divididos em linhas depois disso, senão a quebra fica com a medida da fonte provisória.
+ */
+export function fontsReady(): Promise<void> {
+  if (typeof document === "undefined" || !document.fonts) return Promise.resolve();
+  const load = Promise.all([document.fonts.load('900 1em "Gabarito"'), document.fonts.load('600 1em "Gabarito"')]).then(() => document.fonts.ready);
+  return Promise.race([load.then(() => undefined, () => undefined), new Promise<void>((r) => setTimeout(r, 2500))]);
+}
+
 export { gsap, ScrollTrigger, SplitText, useIsoLayoutEffect };

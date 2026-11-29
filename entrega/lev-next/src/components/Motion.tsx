@@ -1,6 +1,6 @@
 "use client";
 
-import { gsap, MQ, ScrollTrigger, SplitText, useIsoLayoutEffect } from "@/lib/gsap";
+import { fontsReady, gsap, MQ, ScrollTrigger, SplitText, useIsoLayoutEffect } from "@/lib/gsap";
 
 /**
  * Animações de entrada compartilhadas, ligadas por atributo no HTML:
@@ -18,15 +18,27 @@ export default function Motion() {
       const all = <T extends Element = HTMLElement>(selector: string) => gsap.utils.toArray<T>(selector);
       const once = (trigger: Element, start = "top 88%"): ScrollTrigger.Vars => ({ trigger, start, once: true });
 
-      const splits = all("[data-split]").map((el) =>
-        SplitText.create(el, {
-          type: "lines",
-          mask: "lines",
-          linesClass: "ln",
-          autoSplit: true,
-          onSplit: (self) => gsap.from(self.lines, { yPercent: 105, duration: 0.9, ease: "power3.out", stagger: 0.08, scrollTrigger: once(el) }),
-        }),
-      );
+      // os títulos ficam ocultos até a fonte chegar; só então são divididos em linhas e revelados
+      const titles = all("[data-split]");
+      const splits: SplitText[] = [];
+      let alive = true;
+      gsap.set(titles, { autoAlpha: 0 });
+      fontsReady().then(() => {
+        if (!alive) return;
+        gsap.set(titles, { autoAlpha: 1 });
+        titles.forEach((el) =>
+          splits.push(
+            SplitText.create(el, {
+              type: "lines",
+              mask: "lines",
+              linesClass: "ln",
+              autoSplit: true,
+              onSplit: (self) => gsap.from(self.lines, { yPercent: 105, duration: 0.9, ease: "power3.out", stagger: 0.08, scrollTrigger: once(el) }),
+            }),
+          ),
+        );
+        ScrollTrigger.refresh();
+      });
 
       all(".rule:not(.hero-rule)").forEach((el) => {
         gsap.from(el, { scaleX: 0, transformOrigin: "0 50%", duration: 0.8, ease: "power3.out", delay: 0.15, scrollTrigger: once(el, "top 92%") });
@@ -47,7 +59,11 @@ export default function Motion() {
         if (image) tl.from(image, { scale: 1.16, duration: 1.4, ease: "power2.out" }, 0);
       });
 
-      return () => splits.forEach((s) => s.revert());
+      return () => {
+        alive = false;
+        splits.forEach((s) => s.revert());
+        gsap.set(titles, { clearProps: "opacity,visibility" });
+      };
     });
 
     // os gatilhos são criados por componente; reordena pela posição na página e recalcula
