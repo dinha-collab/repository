@@ -1661,6 +1661,19 @@ html body .mf-check .c{stroke:#06563E !important;stroke-width:2 !important;paint
 body #lojas .card.rede{overflow:visible !important}
 body > section#lojas .card.rede .map{margin-top:0 !important;padding-top:56px !important;overflow:visible}
 @media (max-width: 720px){body > section#lojas .card.rede .map{padding-top:40px !important}}
+/* ===== Você não vende sozinho: cards correm na horizontal ao rolar ===== */
+html.hz-on body > section#parceria.sec{padding:0 !important;position:relative}
+html.hz-on body > section#parceria .hz-st{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+html.hz-on body > section#parceria .hz-st > .wrap{width:100%;align-self:center;overflow:visible}
+html.hz-on body > section#parceria .head{margin-bottom:0 !important}
+html.hz-on body > section#parceria .head-sub{max-width:62ch}
+html.hz-on body > section#parceria .wrap .vc-grid{display:flex !important;gap:24px !important;width:max-content;margin-top:clamp(56px,8vh,84px) !important;will-change:transform;align-items:stretch}
+html.hz-on body > section#parceria .vc{flex:0 0 min(400px,34vw)}
+html.hz-on body > section#parceria .sec-cta{margin-top:clamp(20px,3vh,32px) !important}
+body > section#parceria .hz-bar{display:none;height:6px;border:1.5px solid #06563E;border-radius:9px !important;background:#E1D7C8;overflow:hidden;margin:clamp(24px,4vh,40px) 0 0}
+body > section#parceria .hz-fill{display:block;height:100%;width:calc(var(--pr,0)*100%);background:#06563E;border-radius:9px !important}
+html.hz-on body > section#parceria .hz-bar{display:block}
+@media (max-height: 700px){html.hz-on body > section#parceria .sec-cta{display:none !important} html.hz-on body > section#parceria .head-sub{display:none}}
 /* faixa de números colada ao hero */
 body > section#estrutura.sec{padding:0 !important;background:#E1D7C8}
 body > section#estrutura .ms-grid{border-top:0 !important;border-bottom:0 !important}
@@ -1784,7 +1797,7 @@ html body > section#contato .ct-b.mo-in .ct-img::before{--cs:1}
 
 <section id="ecossistema" class="sec alt"><div class="hz-st">
   <div class="wrap">
-    <div class="hz-head"><div class="head head-c bento-head"><div class="head-l"><h2 class="h2">Mais oportunidades de negócio em cada cliente</h2><p class="head-sub">Da escolha da e-bike à manutenção, a Lev oferece diferentes caminhos para sua loja gerar receita e construir relacionamentos duradouros com os clientes.</p></div></div><div class="hz-count" aria-hidden="true"><b>01</b><small>/03</small></div></div><div class="hz-bar" aria-hidden="true"><i class="hz-fill"></i></div>
+    <div class="hz-head"><div class="head head-c bento-head"><div class="head-l"><h2 class="h2">Mais oportunidades de negócio em cada cliente</h2><p class="head-sub">Da escolha da e-bike à manutenção, a Lev oferece diferentes caminhos para sua loja gerar receita e construir relacionamentos duradouros com os clientes.</p></div></div></div><div class="hz-bar" aria-hidden="true"><i class="hz-fill"></i></div>
   </div>
   <div class="wrap bento">
     <div class="cc-grid">
@@ -1817,13 +1830,13 @@ html body > section#contato .ct-b.mo-in .ct-img::before{--cs:1}
   </div>
 </section>
 
-<section id="parceria" class="sec">
+<section id="parceria" class="sec"><div class="hz-st">
   <div class="wrap">
     <div class="head"><div class="head-l"><h2 class="h2">Você não vende sozinho</h2><p class="head-sub">A Lev oferece estrutura e suporte em todas as etapas do seu negócio. Do treinamento da equipe ao pós-venda, você conta com especialistas, ferramentas e recursos para vender mais e atender melhor.</p></div></div>
-    <ul class="vc-grid"><li class="vc"><span class="vc-ic vc-st"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(3 3)"><circle cx="24" cy="22" r="9" fill="#06563E"/><path d="M8 54c0-10 7-17 16-17s16 7 16 17z" fill="#06563E"/></g><circle cx="44" cy="24" r="7" fill="#A5DE81" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 52c1-8 5-13 11-13s11 5 11 13z" fill="#A5DE81" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="22" r="9" fill="#A0C818" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 54c0-10 7-17 16-17s16 7 16 17z" fill="#A0C818" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Time comercial dedicado</h3><p>Um consultor acompanha sua operação, orienta seus pedidos e ajuda a manter seu estoque preparado para vender.</p></div></li><li class="vc"><span class="vc-ic vc-st"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12L4 25l28 13 28-13z" fill="#06563E" transform="translate(3 3)"/><path d="M16 31v12c0 5 7 9 16 9s16-4 16-9V31" fill="#A5DE81" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 12L4 25l28 13 28-13z" fill="#A0C818" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 27v14" fill="none" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="56" cy="44" r="3" fill="#F5F1EA" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Treinamento</h3><p>Prepare sua equipe para conhecer os produtos, destacar seus diferenciais e vender com mais confiança.</p></div></li><li class="vc"><span class="vc-ic vc-st"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M44 8a12 12 0 00-12 16L10 46a5 5 0 007 7l22-22A12 12 0 0056 20l-7 4-6-3-1-7z" fill="#06563E" transform="translate(3 3)"/><path d="M44 8a12 12 0 00-12 16L10 46a5 5 0 007 7l22-22A12 12 0 0056 20l-7 4-6-3-1-7z" fill="#A5DE81" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="49" r="2" fill="#06563E"/></svg></span><div><h3>Suporte técnico</h3><p>Conte com orientação especializada da fábrica para capacitar sua oficina e realizar os serviços.</p></div></li><li class="vc"><span class="vc-ic vc-st"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26h10l24-14v40L18 38H8z" fill="#06563E" transform="translate(3 3)"/><path d="M8 26h10l24-14v40L18 38H8z" fill="#A0C818" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 38l4 14h7l-3-14" fill="#F5F1EA" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 24c3 2 4 5 4 8s-1 6-4 8M54 16c5 4 8 10 8 16" fill="none" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Marketing</h3><p>Tenha acesso a materiais de divulgação, conteúdos para redes sociais e campanhas nacionais para impulsionar suas vendas.</p></div></li><li class="vc"><span class="vc-ic vc-st"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6l22 8v16c0 14-9 24-22 28C19 54 10 44 10 30V14z" fill="#06563E" transform="translate(3 3)"/><path d="M32 6l22 8v16c0 14-9 24-22 28C19 54 10 44 10 30V14z" fill="#A5DE81" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 31l7 7 14-15" fill="none" stroke="#06563E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Pós-venda</h3><p>Ofereça mais segurança aos seus clientes com a estrutura de garantia e o suporte da Lev.</p></div></li></ul>
+    <ul class="vc-grid"><li class="vc"><span class="vc-ic vc-st"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(3 3)"><circle cx="24" cy="22" r="9" fill="#06563E"/><path d="M8 54c0-10 7-17 16-17s16 7 16 17z" fill="#06563E"/></g><circle cx="44" cy="24" r="7" fill="#A5DE81" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 52c1-8 5-13 11-13s11 5 11 13z" fill="#A5DE81" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="22" r="9" fill="#A0C818" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 54c0-10 7-17 16-17s16 7 16 17z" fill="#A0C818" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Time comercial dedicado</h3><p>Um consultor acompanha sua operação, orienta seus pedidos e ajuda a manter seu estoque preparado para vender.</p></div></li><li class="vc"><span class="vc-ic vc-st"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12L4 25l28 13 28-13z" fill="#06563E" transform="translate(3 3)"/><path d="M16 31v12c0 5 7 9 16 9s16-4 16-9V31" fill="#A5DE81" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 12L4 25l28 13 28-13z" fill="#A0C818" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 27v14" fill="none" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="56" cy="44" r="3" fill="#F5F1EA" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Treinamento</h3><p>Prepare sua equipe para conhecer os produtos, destacar seus diferenciais e vender com mais confiança.</p></div></li><li class="vc"><span class="vc-ic vc-st"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M44 8a12 12 0 00-12 16L10 46a5 5 0 007 7l22-22A12 12 0 0056 20l-7 4-6-3-1-7z" fill="#06563E" transform="translate(3 3)"/><path d="M44 8a12 12 0 00-12 16L10 46a5 5 0 007 7l22-22A12 12 0 0056 20l-7 4-6-3-1-7z" fill="#A5DE81" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="49" r="2" fill="#06563E"/></svg></span><div><h3>Suporte técnico</h3><p>Conte com orientação especializada da fábrica para capacitar sua oficina e realizar os serviços.</p></div></li><li class="vc"><span class="vc-ic vc-st"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26h10l24-14v40L18 38H8z" fill="#06563E" transform="translate(3 3)"/><path d="M8 26h10l24-14v40L18 38H8z" fill="#A0C818" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 38l4 14h7l-3-14" fill="#F5F1EA" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 24c3 2 4 5 4 8s-1 6-4 8M54 16c5 4 8 10 8 16" fill="none" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Marketing</h3><p>Tenha acesso a materiais de divulgação, conteúdos para redes sociais e campanhas nacionais para impulsionar suas vendas.</p></div></li><li class="vc"><span class="vc-ic vc-st"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6l22 8v16c0 14-9 24-22 28C19 54 10 44 10 30V14z" fill="#06563E" transform="translate(3 3)"/><path d="M32 6l22 8v16c0 14-9 24-22 28C19 54 10 44 10 30V14z" fill="#A5DE81" stroke="#06563E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 31l7 7 14-15" fill="none" stroke="#06563E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Pós-venda</h3><p>Ofereça mais segurança aos seus clientes com a estrutura de garantia e o suporte da Lev.</p></div></li></ul><div class="hz-bar hz-bar-p" aria-hidden="true"><i class="hz-fill"></i></div>
     <div class="sec-cta"><a class="pill cta-tag" href="#cadastro"><b>Quero revender</b> <i>Lev</i></a></div>
   </div>
-</section>
+</div></section>
 
 <section id="resultados" class="sec">
   <div class="wrap">
@@ -2284,6 +2297,36 @@ if(!RM&&matchMedia('(pointer:fine)').matches){
   c.addEventListener('pointerleave',function(){active=false;tgt.x=0;tgt.y=0;go()})})}
 var oc=window.levClean;window.levClean=function(r){if(oc)oc(r);var h=r.querySelector('#lhdr');if(h)h.classList.remove('scrolled','hide');var m=r.querySelector('#mnav');if(m)m.classList.remove('open');r.querySelector('body').classList.remove('lock');
  $$('#mani .w.in, #mani mark.in',r).forEach(function(e){e.classList.remove('in')});$$('.tilt',r).forEach(function(e){e.classList.remove('tilt');e.style.rotate=''});var f=r.querySelector('#producao .fab-img');if(f)f.style.removeProperty('--py')};
+})();
+</script>
+<script>
+/* Você não vende sozinho: rolagem horizontal presa na tela */
+(function(){
+var sec=document.getElementById('parceria');if(!sec)return;
+var grid=sec.querySelector('.vc-grid'),bar=sec.querySelector('.hz-bar');if(!grid)return;
+var mq=matchMedia('(min-width: 900px) and (min-height: 620px)'),rm=matchMedia('(prefers-reduced-motion: reduce)');
+var on=false,max=0,tick=false;
+function setup(){
+ on=mq.matches&&!rm.matches;
+ if(!on){sec.style.height='';grid.style.transform='';return}
+ grid.style.transform='';
+ var wrap=grid.parentElement,cs=getComputedStyle(wrap);
+ var avail=wrap.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+ max=Math.max(0,grid.scrollWidth-avail);
+ sec.style.height=(innerHeight+max*1.3)+'px';
+ run();
+}
+function run(){tick=false;if(!on)return;
+ var r=sec.getBoundingClientRect(),span=sec.offsetHeight-innerHeight;
+ var pr=span>0?Math.max(0,Math.min(1,-r.top/span)):0;
+ grid.style.transform='translate3d('+(-pr*max).toFixed(1)+'px,0,0)';
+ if(bar)bar.style.setProperty('--pr',pr.toFixed(3));
+}
+addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(run)}},{passive:true});
+addEventListener('resize',setup);if(mq.addEventListener)mq.addEventListener('change',setup);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(setup);
+addEventListener('load',setup);setup();
+var oc=window.levClean;window.levClean=function(r){if(oc)oc(r);var s=r.querySelector('#parceria');if(s)s.style.height='';var g=r.querySelector('#parceria .vc-grid');if(g)g.style.transform='';var b=r.querySelector('#parceria .hz-bar');if(b)b.style.removeProperty('--pr')};
 })();
 </script>
 </body>
