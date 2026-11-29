@@ -1644,7 +1644,32 @@ body > section#estrutura .ms-txt{padding:32px 28px !important}
   .rede .map,.rede .list{padding:24px}
 }
 </style>
-</head>
+<style id="mo2">
+@media (prefers-reduced-motion: no-preference){
+/* 3 · ícones dos números pulam */
+html body #estrutura .kc-ic{transform:scale(0) rotate(-20deg);transition:transform .6s cubic-bezier(.2,1.6,.4,1)}
+html body #estrutura .kc-strip.mo-in .kc-ic{transform:none}
+html body #estrutura .kc:nth-child(2) .kc-ic{transition-delay:.12s}html body #estrutura .kc:nth-child(3) .kc-ic{transition-delay:.24s}html body #estrutura .kc:nth-child(4) .kc-ic{transition-delay:.36s}
+/* 4 · ondas deslizam */
+html body > section#estrutura.sec::before{background-position:calc(50% + var(--wx,0px)) 50% !important;transition:none}
+/* 5 · cards em cascata + caixinha gira ao assentar */
+html body section .vc.mo-wait{opacity:0;transform:translateY(40px)}
+html body section .vc.mo-go{opacity:1;transform:none;transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+html body section .vc.mo-go .vc-ic.vc-st{animation:mo-ic .9s cubic-bezier(.2,1.5,.4,1) both;animation-delay:inherit}
+@keyframes mo-ic{0%{transform:translateY(-30px) rotate(-25deg) scale(.6)}100%{transform:none}}
+/* 6 · fotos dos prêmios com zoom */
+html body #resultados .awa-top > img{transform:scale(var(--z,1));transition:transform .2s linear}
+/* 8 · pins caindo */
+#lojas .map svg use.mo-pin{opacity:0;transform:translateY(-60px);transform-box:fill-box;transform-origin:50% 100%}
+#lojas .map svg use.mo-pin.drop{animation:mo-drop .55s cubic-bezier(.3,1.5,.5,1) forwards;animation-delay:var(--pd,0s)}
+@keyframes mo-drop{0%{opacity:0;transform:translateY(-60px)}60%{opacity:1}100%{opacity:1;transform:none}}
+/* 10 · bike entra no contato */
+html body > section#contato .ct-img img{transform:translateX(var(--bx,60%)) rotate(var(--brt,6deg));opacity:var(--bo,0);transition:transform 1.1s cubic-bezier(.2,.8,.2,1),opacity .6s}
+html body > section#contato .ct-b.mo-in .ct-img img{--bx:0;--brt:0deg;--bo:1}
+html body > section#contato .ct-img::before{transform:scale(var(--cs,.6));transition:transform .9s cubic-bezier(.2,1.4,.4,1)}
+html body > section#contato .ct-b.mo-in .ct-img::before{--cs:1}
+}
+</style></head>
 <body>
 
 <section id="topo" class="topo">
@@ -2123,5 +2148,34 @@ addEventListener('load',setup);setup();
 var oc=window.levClean;window.levClean=function(r){if(oc)oc(r);r.classList.remove('hz-on');var s=r.querySelector('#ecossistema');if(s)s.style.height='';var g=r.querySelector('#ecossistema .cc-grid');if(g)g.style.transform='';r.querySelectorAll('#ecossistema .cc img').forEach(function(i){i.style.removeProperty('--is');if(!i.getAttribute('style'))i.removeAttribute('style')})};
 })();
 </script>
-</body>
+<script id="mo2js">
+(function(){
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+function io(el,cb,th){if(!el)return;var o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){cb(e.target);o.unobserve(e.target)}})},{threshold:th||.25});o.observe(el)}
+/* 3 */ io(document.querySelector('#estrutura .kc-strip'),function(e){e.classList.add('mo-in')},.4);
+/* 5 */ var vcs=[].slice.call(document.querySelectorAll('section .vc'));vcs.forEach(function(v,i){v.classList.remove('reveal');v.classList.add('mo-wait');v.style.transitionDelay=(i*.12)+'s'});
+ io(document.querySelector('section .vc-grid'),function(){vcs.forEach(function(v){v.classList.remove('mo-wait');v.classList.add('mo-go')})},.2);
+/* 8 */ var pins=[].slice.call(document.querySelectorAll('#lojas .map svg use'));
+ var cx=455,cy=520;pins.forEach(function(u){var x=+u.getAttribute('x'),y=+u.getAttribute('y');u._d=Math.hypot(x-cx,y-cy)});
+ pins.slice().sort(function(a,b){return a._d-b._d}).forEach(function(u,i){u.classList.add('mo-pin');u.style.setProperty('--pd',(i*0.012)+'s')});
+ io(document.querySelector('#lojas .map'),function(){pins.forEach(function(u){u.classList.add('drop')})},.35);
+/* 10 */ io(document.querySelector('#contato .ct-b'),function(e){e.classList.add('mo-in')},.35);
+/* 4, 6 */ var est=document.querySelector('#estrutura'),aw=[].slice.call(document.querySelectorAll('#resultados .awa-top > img')),tk=false;
+ function run(){tk=false;var vh=innerHeight;
+  if(est){var r=est.getBoundingClientRect();est.style.setProperty('--wx',(-(vh-r.top)*.25).toFixed(1)+'px')}
+  aw.forEach(function(im){var r=im.getBoundingClientRect(),p=(vh-r.top)/(vh+r.height);p=Math.max(0,Math.min(1,p));im.style.setProperty('--z',(1.18-p*.18).toFixed(3))});}
+ addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(run)}},{passive:true});run();
+/* 7 */ var anims=[];setTimeout(function(){document.querySelectorAll('#perfil .mq-track').forEach(function(t){anims=anims.concat(t.getAnimations())})},300);
+ var ly=scrollY,lt=performance.now(),rate=1;
+ addEventListener('scroll',function(){var n=performance.now(),v=Math.abs(scrollY-ly)/Math.max(16,n-lt);ly=scrollY;lt=n;rate=Math.min(6,1+v*4)},{passive:true});
+ (function loop(){rate+= (1-rate)*.06;anims.forEach(function(a){a.playbackRate=rate});requestAnimationFrame(loop)})();
+var oc2=window.levClean;window.levClean=function(r){if(oc2)oc2(r);
+ r.querySelectorAll('.mo-pin,.drop,.mo-wait,.mo-go,.mo-in').forEach(function(e){e.classList.remove('mo-pin','drop','mo-wait','mo-go','mo-in')});
+ r.querySelectorAll('#lojas use,section .vc,#resultados .awa-top > img,#estrutura,.cta-tag').forEach(function(e){['--pd','--z','--wx'].forEach(function(k){e.style.removeProperty(k)});e.style.transitionDelay='';e.style.translate='';if(!e.getAttribute('style'))e.removeAttribute('style')});
+ r.querySelectorAll('section .vc').forEach(function(v){v.classList.add('reveal')});};
+/* 11 */ if(matchMedia('(pointer:fine)').matches){document.querySelectorAll('.cta-tag').forEach(function(b){
+  b.addEventListener('mousemove',function(e){var r=b.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;b.style.translate=(x*.25).toFixed(1)+'px '+(y*.35).toFixed(1)+'px'});
+  b.addEventListener('mouseleave',function(){b.style.translate=''})})}
+})();
+</script></body>
 </html>
