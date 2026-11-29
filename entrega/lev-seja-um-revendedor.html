@@ -1659,8 +1659,9 @@ html body .faq details[open] p{animation:faq-up .35s ease both} @keyframes faq-u
 html body .mf-check .c{stroke:#06563E !important;stroke-width:2 !important;paint-order:stroke fill}
 /* mapa: sem corte no topo e mais respiro */
 body #lojas .card.rede{overflow:visible !important}
-body > section#lojas .card.rede .map{margin-top:0 !important;padding-top:56px !important;overflow:visible}
-@media (max-width: 720px){body > section#lojas .card.rede .map{padding-top:40px !important}}
+body > section#lojas .card.rede .map{margin-top:0 !important;padding-top:0 !important;overflow:visible;align-items:flex-start !important}
+body > section#lojas .card.rede .map svg{margin-top:-10px}
+@media (max-width: 720px){body > section#lojas .card.rede .map{padding-top:24px !important}}
 /* ===== Você não vende sozinho: cards correm na horizontal ao rolar ===== */
 html.hz-on body > section#parceria.sec{padding:0 !important;position:relative}
 html.hz-on body > section#parceria .hz-st{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
