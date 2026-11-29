@@ -1674,9 +1674,10 @@ body > section#parceria .hz-bar{display:none;height:6px;border:1.5px solid #0656
 body > section#parceria .hz-fill{display:block;height:100%;width:calc(var(--pr,0)*100%);background:#06563E;border-radius:9px !important}
 html.hz-on body > section#parceria .hz-bar{display:block}
 @media (max-height: 700px){html.hz-on body > section#parceria .sec-cta{display:none !important} html.hz-on body > section#parceria .head-sub{display:none}}
-/* subtítulos à esquerda com a mesma largura dos títulos */
-html body > section:is(#ecossistema,#parceria,#resultados,#lojas,#cadastro) .head .head-sub{max-width:960px !important}
-html.hz-on body > section#parceria .head-sub{max-width:960px !important}
+/* títulos e subtítulos à esquerda: mesma largura máxima (2/3 da coluna) em todo o site */
+html body > section:is(#ecossistema,#parceria,#resultados,#lojas,#cadastro,#depoimentos) .head .h2{max-width:800px !important}
+html body > section:is(#ecossistema,#parceria,#resultados,#lojas,#cadastro) .head .head-sub{max-width:800px !important}
+html.hz-on body > section#parceria .head-sub{max-width:800px !important}
 /* faixa de números colada ao hero */
 body > section#estrutura.sec{padding:0 !important;background:#E1D7C8}
 body > section#estrutura .ms-grid{border-top:0 !important;border-bottom:0 !important}
@@ -2330,17 +2331,6 @@ addEventListener('resize',setup);if(mq.addEventListener)mq.addEventListener('cha
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(setup);
 addEventListener('load',setup);setup();
 var oc=window.levClean;window.levClean=function(r){if(oc)oc(r);var s=r.querySelector('#parceria');if(s)s.style.height='';var g=r.querySelector('#parceria .vc-grid');if(g)g.style.transform='';var b=r.querySelector('#parceria .hz-bar');if(b)b.style.removeProperty('--pr')};
-})();
-</script>
-<script>
-/* subtítulos com a mesma largura do título da seção */
-(function(){
-var ids=['ecossistema','parceria','resultados','lojas','cadastro'];
-function fit(){ids.forEach(function(id){var s=document.getElementById(id);if(!s)return;var h=s.querySelector('.head .h2'),sub=s.querySelector('.head .head-sub');if(!h||!sub)return;
- if(innerWidth<900){sub.style.removeProperty('max-width');return}
- var r=document.createRange();r.selectNodeContents(h);var w=r.getBoundingClientRect().width;if(id==='cadastro')w=Math.max(w,480);if(w>0)sub.style.setProperty('max-width',Math.round(w)+'px','important')})}
-addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);addEventListener('load',fit);fit();
-var oc=window.levClean;window.levClean=function(r){if(oc)oc(r);r.querySelectorAll('.head .head-sub').forEach(function(e){e.style.removeProperty('max-width');if(!e.getAttribute('style'))e.removeAttribute('style')})};
 })();
 </script>
 </body>
