@@ -1829,7 +1829,7 @@ html body > section#contato .ct-b.mo-in .ct-img::before{--cs:1}
   
   <div class="wrap fab-in">
     <div><h2 class="fab-h">Uma estrutura robusta por trás de cada venda</h2><p class="fab-p">Da produção à distribuição, a Lev tem estrutura própria para garantir qualidade, abastecimento e suporte aos seus parceiros.</p></div>
-    <ul class="fab-stats"><li class="fab-stat"><b>3.200 m²</b><span>Fábrica · Manaus</span></li><li class="fab-stat"><b>3.000 m²</b><span>Centro de distribuição · RJ</span></li><li class="fab-stat"><b>1.200 m²</b><span>Centro de distribuição · SP</span></li></ul>
+    <ul class="fab-stats"><li class="fab-stat"><b>3.200 m²</b><span>Fábrica · Manaus · AM</span></li><li class="fab-stat"><b>3.000 m²</b><span>Centro de distribuição · RJ</span></li><li class="fab-stat"><b>1.200 m²</b><span>Centro de distribuição · SP</span></li></ul>
   </div>
 </section>
 
@@ -2330,6 +2330,17 @@ addEventListener('resize',setup);if(mq.addEventListener)mq.addEventListener('cha
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(setup);
 addEventListener('load',setup);setup();
 var oc=window.levClean;window.levClean=function(r){if(oc)oc(r);var s=r.querySelector('#parceria');if(s)s.style.height='';var g=r.querySelector('#parceria .vc-grid');if(g)g.style.transform='';var b=r.querySelector('#parceria .hz-bar');if(b)b.style.removeProperty('--pr')};
+})();
+</script>
+<script>
+/* subtítulos com a mesma largura do título da seção */
+(function(){
+var ids=['ecossistema','parceria','resultados','lojas','cadastro'];
+function fit(){ids.forEach(function(id){var s=document.getElementById(id);if(!s)return;var h=s.querySelector('.head .h2'),sub=s.querySelector('.head .head-sub');if(!h||!sub)return;
+ if(innerWidth<900){sub.style.removeProperty('max-width');return}
+ var r=document.createRange();r.selectNodeContents(h);var w=r.getBoundingClientRect().width;if(id==='cadastro')w=Math.max(w,480);if(w>0)sub.style.setProperty('max-width',Math.round(w)+'px','important')})}
+addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);addEventListener('load',fit);fit();
+var oc=window.levClean;window.levClean=function(r){if(oc)oc(r);r.querySelectorAll('.head .head-sub').forEach(function(e){e.style.removeProperty('max-width');if(!e.getAttribute('style'))e.removeAttribute('style')})};
 })();
 </script>
 </body>
