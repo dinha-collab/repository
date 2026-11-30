@@ -63,7 +63,7 @@ Títulos nunca passam de duas linhas: se passarem, `Motion.tsx` reduz a fonte at
 ## Identidade
 
 Cores: bege `#EDE7DE`, creme `#F5F1EA`, Mata Atlântica `#06563E`, Verde Lev `#A0C818`, Parque `#A5DE81`.
-Tipografia: Gabarito nos títulos, Geologica no texto. Contorno de 2px, CTAs em pílula, respiro de 180px entre seções no desktop e 80px no mobile.
+Tipografia: Gotham nos títulos (Montserrat como substituta enquanto a licença não for embutida), Geologica no texto. Contorno de 2px, CTAs em pílula, respiro de 180px entre seções no desktop e 80px no mobile.
 
 ## Pendências de conteúdo
 

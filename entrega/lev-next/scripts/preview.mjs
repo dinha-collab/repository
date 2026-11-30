@@ -19,12 +19,12 @@ for (const name of await readdir(path.join(ROOT, "public/img"))) assets[name] = 
 // Com FONTS=google o arquivo usa o link do Google Fonts no lugar.
 const useGoogle = process.env.FONTS === "google";
 const googleLink = useGoogle
-  ? `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..900&family=Geologica:wght@300..700&display=swap">\n`
+  ? `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500..900&family=Geologica:wght@300..700&display=swap">\n`
   : "";
 const fonts = useGoogle
   ? ""
   : `
-@font-face{font-family:"Gabarito";font-style:normal;font-weight:400 900;font-display:swap;src:url(${await dataUri(path.join(ROOT, "scripts/fonts/gabarito-latin.woff2"))}) format("woff2")}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:500 900;font-display:swap;src:url(${await dataUri(path.join(ROOT, "scripts/fonts/montserrat-latin.woff2"))}) format("woff2")}
 @font-face{font-family:"Geologica";font-style:normal;font-weight:300 700;font-display:swap;src:url(${await dataUri(path.join(ROOT, "scripts/fonts/geologica-latin.woff2"))}) format("woff2")}`;
 
 // CSS do site, com as imagens de fundo embutidas

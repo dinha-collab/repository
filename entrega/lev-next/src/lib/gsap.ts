@@ -41,12 +41,12 @@ export function useGsap(
 }
 
 /**
- * Resolve quando as fontes da marca estão prontas (ou após 2,5s, para nunca travar).
+ * Resolve quando as fontes dos títulos estão prontas (ou após 2,5s, para nunca travar).
  * Títulos só podem ser divididos em linhas depois disso, senão a quebra fica com a medida da fonte provisória.
  */
 export function fontsReady(): Promise<void> {
   if (typeof document === "undefined" || !document.fonts) return Promise.resolve();
-  const load = Promise.all([document.fonts.load('900 1em "Gabarito"'), document.fonts.load('600 1em "Gabarito"')]).then(() => document.fonts.ready);
+  const load = Promise.all([document.fonts.load('900 1em "Montserrat"'), document.fonts.load('700 1em "Montserrat"')]).then(() => document.fonts.ready);
   return Promise.race([load.then(() => undefined, () => undefined), new Promise<void>((r) => setTimeout(r, 2500))]);
 }
 

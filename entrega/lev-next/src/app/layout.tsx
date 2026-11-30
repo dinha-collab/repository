@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..900&family=Geologica:wght@300..700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500..900&family=Geologica:wght@300..700&display=swap"
         />
       </head>
       <body>{children}</body>
