@@ -1,0 +1,253 @@
+<title>Auditoria Lev e Onn</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: cabeçalho com abas por site; cada aba é uma grade de painéis de achados reais */
+:root{
+  --bg:#f4f6f9; --panel:#ffffff; --fg:#17202e; --muted:#5d6878; --line:#dfe4ec; --soft:#eef2f7;
+  --accent:#1f5fbf; --accent-soft:#e3edfb; --lev:#1f5fbf; --onn:#16a39a;
+  --good:#1c8a4e; --warn:#c27a0e; --bad:#c43b3b;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141c; --panel:#161d28; --fg:#e4e9f1; --muted:#97a3b4; --line:#273142; --soft:#1c2533;
+  --accent:#6ea2ff; --accent-soft:#1b2a44; --lev:#6ea2ff; --onn:#3cc9bf;
+  --good:#45c07c; --warn:#e3a43a; --bad:#ef6b6b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --panel:#161d28; --fg:#e4e9f1; --muted:#97a3b4; --line:#273142; --soft:#1c2533;
+  --accent:#6ea2ff; --accent-soft:#1b2a44; --lev:#6ea2ff; --onn:#3cc9bf;
+  --good:#45c07c; --warn:#e3a43a; --bad:#ef6b6b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+h1{font-size:28px;margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.lead{color:var(--muted);max-width:75ch;margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:4px 10px;color:var(--muted)}
+.chip b{color:var(--fg);font-weight:500}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
+.tabs a{padding:10px 14px;color:var(--muted);text-decoration:none;font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs a.on{color:var(--accent);border-bottom-color:var(--accent)}
+.tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;min-width:0}
+.card h3{font-size:14px;margin:0 0 10px;font-weight:600}
+.card p{margin:0 0 8px;color:var(--muted)}
+.s12{grid-column:span 12}.s8{grid-column:span 8}.s6{grid-column:span 6}.s4{grid-column:span 4}
+.kpis{grid-column:span 12;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.kpi{padding:14px 16px;border-right:1px solid var(--line)}
+.kpi:last-child{border-right:0}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi .n{font-size:12px;color:var(--muted)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+code{font-family:var(--mono);font-size:12px;background:var(--soft);padding:1px 5px;border-radius:3px;word-break:break-all}
+.pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;font-weight:600;white-space:nowrap;background:var(--soft);color:var(--muted)}
+.p-good{background:color-mix(in srgb,var(--good) 15%,transparent);color:var(--good)}
+.p-warn{background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn)}
+.p-bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.issue{display:grid;grid-template-columns:6px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.issue:last-child{border-bottom:0}
+.issue .sev{border-radius:2px}
+.issue b{display:block}
+.issue span{color:var(--muted);font-size:13px}
+.bar{display:grid;grid-template-columns:minmax(110px,34%) 1fr auto;gap:10px;align-items:center;margin-bottom:9px;font-size:13px}
+.track{height:10px;background:var(--soft);border-radius:3px;overflow:hidden}
+.fill{height:100%;border-radius:3px}
+.bar .v{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;min-width:56px;text-align:right}
+.src{font-size:12.5px;color:var(--muted)}
+.src a{color:var(--accent)}
+.legend{font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+@media (max-width:900px){.s8,.s6,.s4{grid-column:span 12}}
+@media (max-width:600px){.kpi{border-right:0;border-bottom:1px solid var(--line)}h1{font-size:23px}}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">Auditoria direta · sem Semrush · coletada em 30/11/2026</div>
+  <h1>Lev e Onn: saúde dos sites e presença da marca</h1>
+  <p class="lead">Rastreamos os dois sites diretamente, página por página, e medimos o carregamento num navegador real simulando celular. Os números de SEO técnico abaixo são reais. Tráfego, posições no Google e backlinks não aparecem, porque só existem em ferramentas pagas ou no Search Console da própria marca.</p>
+  <div class="chips">
+    <span class="chip"><i class="dot" style="background:var(--lev)"></i><b>golev.com.br</b> · Lev Bicicletas Elétricas · Shopify</span>
+    <span class="chip"><i class="dot" style="background:var(--onn)"></i><b>onn-brasil.com</b> · Onn · VTEX FastStore / Netlify</span>
+  </div>
+  <nav class="tabs" id="tabs">
+    <a href="#resumo">Resumo</a><a href="#lev">Lev · golev.com.br</a><a href="#onn">Onn · onn-brasil.com</a><a href="#marca">Marca na web</a><a href="#plano">Plano de ação</a><a href="#metodo">Método e limites</a>
+  </nav>
+
+  <!-- RESUMO -->
+  <section id="v-resumo" class="grid">
+    <div class="card s12" style="border-left:4px solid var(--bad)">
+      <h3>O domínio informado da Onn não existe</h3>
+      <p><code>onn-brasil.com.br</code> não responde (o domínio não foi encontrado). O site da marca está em <code>onn-brasil.com</code>, sem o ".br", e é para lá que a home da Lev aponta. Se o .com.br aparece em material impresso, anúncio ou bio de rede social, esse tráfego está se perdendo. Vale registrar o .com.br e redirecionar para o .com.</p>
+    </div>
+    <div class="card s12">
+      <h3>Comparativo direto</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Item</th><th><i class="dot" style="background:var(--lev)"></i>Lev</th><th><i class="dot" style="background:var(--onn)"></i>Onn</th></tr></thead>
+        <tbody>
+          <tr><td>Páginas encontradas</td><td>151 (144 no sitemap)</td><td>2 (home e /lojas)</td></tr>
+          <tr><td>Sitemap.xml</td><td><span class="pill p-good">OK</span></td><td><span class="pill p-bad">Ausente · robots aponta para outro domínio</span></td></tr>
+          <tr><td>Canônica</td><td><span class="pill p-good">Correta em 108/108</span></td><td><span class="pill p-bad">Home aponta para URL inválida</span></td></tr>
+          <tr><td>Título da home</td><td>"Lev Bicicletas Elétricas" (24 car.)</td><td>"Onn" (3 car.)</td></tr>
+          <tr><td>Páginas sem título</td><td>0</td><td>1 de 2 (/lojas)</td></tr>
+          <tr><td>Imagens sem texto alternativo</td><td><span class="pill p-warn">1.751 de 5.416 (32%)</span></td><td><span class="pill p-good">0 de 253</span></td></tr>
+          <tr><td>Dados estruturados</td><td>Product nos produtos; nada em artigos e home</td><td>Só WebSite (padrão do template)</td></tr>
+          <tr><td>Peso da home no celular</td><td>5,6 MB · 173 requisições</td><td><span class="pill p-bad">18,2 MB</span> · 98 requisições</td></tr>
+          <tr><td>Estabilidade visual da home (CLS)</td><td><span class="pill p-bad">0,268</span></td><td><span class="pill p-bad">0,255</span></td></tr>
+          <tr><td>llms.txt (guia para buscadores de IA)</td><td>Existe, mas é o texto padrão da Shopify</td><td>Ausente</td></tr>
+          <tr><td>HTTP → HTTPS e www → sem www</td><td><span class="pill p-good">301 OK</span></td><td><span class="pill p-good">301 OK</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="card s6"><h3>Leitura rápida: Lev</h3><p>Base técnica boa: canônicas certas, hreflang em tudo, Product schema nos produtos e servidor rápido (0,35 s de resposta média). Os problemas são de organização: 12 pares de páginas duplicadas, 17 páginas sem description, 1/3 das imagens sem alt e uma home pesada que "pula" ao carregar.</p></div>
+    <div class="card s6"><h3>Leitura rápida: Onn</h3><p>É praticamente uma landing page. Os erros são poucos, mas graves: a canônica inválida e o sitemap apontando para o domínio do template podem impedir o Google de indexar o site direito. Também não há página por modelo (N1, P500, P1000), o que deixa a marca sem como aparecer nas buscas pelos produtos.</p></div>
+  </section>
+
+  <!-- LEV -->
+  <section id="v-lev" class="grid" hidden>
+    <div class="kpis">
+      <div class="kpi"><div class="l">URLs encontradas</div><div class="v">151</div><div class="n">108 analisadas</div></div>
+      <div class="kpi"><div class="l">Resposta média do servidor</div><div class="v">0,35 s</div><div class="n">máx. 0,86 s</div></div>
+      <div class="kpi"><div class="l">Palavras por página</div><div class="v">772</div><div class="n">média</div></div>
+      <div class="kpi"><div class="l">Imagens sem alt</div><div class="v">32%</div><div class="n">1.751 de 5.416</div></div>
+      <div class="kpi"><div class="l">Páginas com noindex</div><div class="v">6</div><div class="n">aparentam ser intencionais</div></div>
+    </div>
+    <div class="card s6"><h3>Páginas analisadas por tipo</h3>
+      <div class="bar"><span>Páginas institucionais</span><div class="track"><div class="fill" style="width:100%;background:var(--lev)"></div></div><span class="v">67</span></div>
+      <div class="bar"><span>Produtos (de 61)</span><div class="track"><div class="fill" style="width:27%;background:var(--lev)"></div></div><span class="v">18</span></div>
+      <div class="bar"><span>Blog</span><div class="track"><div class="fill" style="width:16%;background:var(--lev)"></div></div><span class="v">11</span></div>
+      <div class="bar"><span>Coleções</span><div class="track"><div class="fill" style="width:10%;background:var(--lev)"></div></div><span class="v">7</span></div>
+      <div class="bar"><span>Home, políticas, outros</span><div class="track"><div class="fill" style="width:6%;background:var(--lev)"></div></div><span class="v">5</span></div>
+      <p class="src">43 páginas de produto não puderam ser lidas: a loja bloqueou o rastreador por excesso de requisições (HTTP 429).</p>
+    </div>
+    <div class="card s6"><h3>Problemas por quantidade de páginas</h3>
+      <div class="bar"><span>Imagens sem alt</span><div class="track"><div class="fill" style="width:100%;background:var(--warn)"></div></div><span class="v">106 pág.</span></div>
+      <div class="bar"><span>Título duplicado</span><div class="track"><div class="fill" style="width:23%;background:var(--bad)"></div></div><span class="v">24 pág.</span></div>
+      <div class="bar"><span>Description duplicada</span><div class="track"><div class="fill" style="width:26%;background:var(--warn)"></div></div><span class="v">28 pág.</span></div>
+      <div class="bar"><span>Sem description</span><div class="track"><div class="fill" style="width:16%;background:var(--warn)"></div></div><span class="v">17 pág.</span></div>
+      <div class="bar"><span>Sem H1</span><div class="track"><div class="fill" style="width:16%;background:var(--warn)"></div></div><span class="v">17 pág.</span></div>
+      <div class="bar"><span>Título com mais de 60 caracteres</span><div class="track"><div class="fill" style="width:8%;background:var(--warn)"></div></div><span class="v">8 pág.</span></div>
+      <div class="bar"><span>Mais de um H1</span><div class="track"><div class="fill" style="width:4%;background:var(--warn)"></div></div><span class="v">4 pág.</span></div>
+    </div>
+    <div class="card s12"><h3>Achados</h3>
+      <div class="issue"><div class="sev" style="background:var(--bad)"></div><div><b>12 pares de páginas com o mesmo conteúdo</b><span>As duas versões de cada par estão no ar e competem entre si no Google. Mantenha uma e redirecione a outra com 301: <code>/pages/autorizada</code> e <code>-1</code> · <code>/pages/contact</code> e <code>/pages/contato</code> · <code>/pages/faq</code> e <code>/pages/perguntas-frequentes</code> · <code>/pages/garantias</code> e <code>-1</code> · <code>/pages/manuais</code> e <code>-1</code> · <code>/pages/nossas-eticas</code> e <code>-1</code> · <code>/pages/nossas-politicas</code> e <code>/pages/politicas</code> · <code>/pages/politica-de-uso-de-dados-e-ia</code> e <code>/pages/uso-de-dados-e-ia</code> · <code>/pages/seja-um-revendedor</code> e <code>-1</code> · <code>/pages/titularidade</code> e <code>-1</code> · <code>/pages/cruiser</code> e <code>/cruiser</code> · <code>/collections/monte-sua-cruiser</code> e <code>/pages/cruiser-build</code></span></div></div>
+      <div class="issue"><div class="sev" style="background:var(--bad)"></div><div><b>Produto de teste e cópia publicados</b><span><code>/products/produto-build-teste</code> está acessível e <code>/products/copia-de-banco-cruiser-duplo</code> está no sitemap. Arquive ou remova os dois.</span></div></div>
+      <div class="issue"><div class="sev" style="background:var(--bad)"></div><div><b>A home "pula" enquanto carrega (CLS 0,268)</b><span>O limite do Google para "bom" é 0,1, e acima de 0,25 é "ruim". Normalmente a causa é banner ou carrossel sem altura reservada. A home também pesa 5,6 MB e faz 173 requisições, com 17 domínios de terceiros.</span></div></div>
+      <div class="issue"><div class="sev" style="background:var(--warn)"></div><div><b>17 páginas sem meta description</b><span>Incluindo o blog (<code>/blogs/news</code>), 5 coleções, <code>/pages/catalogo</code>, <code>/pages/nossos-modelos</code>, <code>/pages/investidores</code> e as 4 landing pages de anúncio <code>/pages/google-*</code>.</span></div></div>
+      <div class="issue"><div class="sev" style="background:var(--warn)"></div><div><b>Landing pages de anúncio indexáveis</b><span><code>/pages/google-cruiser</code>, <code>google-ebikel</code>, <code>google-ebikelplus</code> e <code>google-landing</code> estão abertas ao Google e duplicam páginas de produto. Normalmente essas páginas levam noindex.</span></div></div>
+      <div class="issue"><div class="sev" style="background:var(--warn)"></div><div><b>Títulos do blog cortados</b><span>Os 8 artigos têm títulos de 69 a 76 caracteres, truncados no meio da palavra antes de "– Lev" (ex.: "…mobilidade elé – Lev"). O Google mostra cerca de 60.</span></div></div>
+      <div class="issue"><div class="sev" style="background:var(--warn)"></div><div><b>Blog sem dados estruturados e longe do produto</b><span>0 de 11 artigos tem schema Article. Os temas (PIB, Selic, COP30, Geração Z) são institucionais e não respondem ao que quem compra bicicleta elétrica pesquisa: autonomia, preço, lei, manutenção, comparação de modelos.</span></div></div>
+      <div class="issue"><div class="sev" style="background:var(--warn)"></div><div><b>17 páginas sem H1, 4 com mais de um</b><span>Entre elas <code>/pages/cruiser</code>, <code>/pages/ebikel</code>, <code>/pages/ebikes</code>, <code>/pages/farm</code> e <code>/cruiser</code>, que são páginas de produto importantes.</span></div></div>
+      <div class="issue"><div class="sev" style="background:var(--muted)"></div><div><b>llms.txt genérico</b><span>O arquivo existe, mas é o texto padrão da Shopify, com instruções de compra para agentes. Não descreve a Lev, os modelos, as lojas nem a garantia, que é o que um assistente de IA precisa para citar a marca.</span></div></div>
+      <div class="issue"><div class="sev" style="background:var(--good)"></div><div><b>O que está certo</b><span>Canônicas corretas em 108/108 páginas, hreflang pt-BR/en em todas, Product + Offer + Brand em 18/18 produtos lidos, redirecionamentos 301 certos, página 404 real e servidor rápido.</span></div></div>
+    </div>
+    <div class="card s12"><h3>Carregamento no celular (navegador real, Pixel 7)</h3>
+      <div class="tw"><table><thead><tr><th>Página</th><th>1ª pintura</th><th>Maior elemento (LCP)</th><th>CLS</th><th>Peso</th><th>Requisições</th></tr></thead><tbody>
+        <tr><td><code>/</code></td><td>1,09 s</td><td>1,34 s</td><td><span class="pill p-bad">0,268</span></td><td>5,58 MB</td><td>173</td></tr>
+        <tr><td><code>/blogs/news</code></td><td>0,82 s</td><td>1,10 s</td><td><span class="pill p-good">0</span></td><td>2,69 MB</td><td>138</td></tr>
+      </tbody></table></div>
+      <p class="src">Medido de um servidor em nuvem, sem limitar a rede. Num 4G real, os tempos ficam maiores. Peso, número de requisições e CLS não dependem da conexão.</p>
+    </div>
+  </section>
+
+  <!-- ONN -->
+  <section id="v-onn" class="grid" hidden>
+    <div class="kpis">
+      <div class="kpi"><div class="l">Páginas encontradas</div><div class="v">2</div><div class="n">home e /lojas</div></div>
+      <div class="kpi"><div class="l">Peso da home</div><div class="v">18,2 MB</div><div class="n">no celular</div></div>
+      <div class="kpi"><div class="l">LCP de /lojas</div><div class="v">3,7 s</div><div class="n">218 imagens</div></div>
+      <div class="kpi"><div class="l">Imagens sem alt</div><div class="v">0</div><div class="n">de 253</div></div>
+      <div class="kpi"><div class="l">Resposta do servidor</div><div class="v">0,47 s</div><div class="n">média</div></div>
+    </div>
+    <div class="card s12"><h3>Achados</h3>
+      <div class="issue"><div class="sev" style="background:var(--bad)"></div><div><b>Canônica da home inválida</b><span>A tag é <code>&lt;link rel="canonical" href="www.golev.com.br/grupolev"&gt;</code>, sem "https://". O navegador lê isso como <code>https://onn-brasil.com/www.golev.com.br/grupolev</code>, uma página que não existe. O Google pode ignorar a home ou tratá-la como duplicata. Correção: <code>https://onn-brasil.com/</code>.</span></div></div>
+      <div class="issue"><div class="sev" style="background:var(--bad)"></div><div><b>Sitemap e robots.txt herdados do template</b><span>O robots.txt diz <code>Sitemap: https://vtexfaststore.com/sitemap/sitemap-index.xml</code> e <code>Host: https://vtexfaststore.com</code>, o domínio de demonstração da VTEX. <code>/sitemap.xml</code> retorna 404. O Google não tem um mapa do site.</span></div></div>
+      <div class="issue"><div class="sev" style="background:var(--bad)"></div><div><b>Home com 18,2 MB</b><span>É mais de 3 vezes o peso da home da Lev. Com isso o carregamento fica lento em 4G e consome o plano de dados de quem visita. Converter vídeos e imagens para tamanhos de celular e carregar sob demanda (lazy load) é o caminho. O CLS de 0,255 também está na faixa "ruim".</span></div></div>
+      <div class="issue"><div class="sev" style="background:var(--bad)"></div><div><b>/lojas sem título, description, canônica e Open Graph</b><span>É a página que leva o cliente à loja física e, no Google, aparece sem nome. Sugestão: "Lojas Onn: encontre uma scooter elétrica perto de você".</span></div></div>
+      <div class="issue"><div class="sev" style="background:var(--warn)"></div><div><b>Título "Onn" e description "Mobilidade Elétrica"</b><span>Três e 19 caracteres. Não dizem o que é a marca nem o produto. Sugestão de título: "Onn | Scooters elétricas urbanas do Grupo Lev".</span></div></div>
+      <div class="issue"><div class="sev" style="background:var(--warn)"></div><div><b>Sem páginas por modelo</b><span>Não existe página própria para N1, P500 ou P1000. Quem pesquisa "Onn P1000" cai no Magalu, não no site da marca.</span></div></div>
+      <div class="issue"><div class="sev" style="background:var(--warn)"></div><div><b>Dois H1 com palavras grudadas</b><span>O H1 aparece como "Sua Onn podemudar o caminhode uma criança." As quebras de linha do layout foram feitas sem espaço, e é assim que o Google e os leitores de tela leem o texto. "Perguntas Frequentes" é um segundo H1 e deveria ser H2.</span></div></div>
+      <div class="issue"><div class="sev" style="background:var(--warn)"></div><div><b>Lojas físicas sem dados estruturados</b><span>O único schema é WebSite/SearchAction, padrão do template. Faltam Organization na home e LocalBusiness para cada loja (Leblon e as demais), que ajudam no Google Maps e nas respostas de IA.</span></div></div>
+      <div class="issue"><div class="sev" style="background:var(--muted)"></div><div><b>Sem llms.txt</b><span>Não há um resumo da marca para assistentes de IA.</span></div></div>
+      <div class="issue"><div class="sev" style="background:var(--good)"></div><div><b>O que está certo</b><span>Todas as 253 imagens têm texto alternativo, HTTPS e redirecionamentos funcionam, há Open Graph na home e um FAQ extenso (3.400 palavras), bom material para virar páginas próprias.</span></div></div>
+    </div>
+    <div class="card s12"><h3>Carregamento no celular (navegador real, Pixel 7)</h3>
+      <div class="tw"><table><thead><tr><th>Página</th><th>1ª pintura</th><th>Maior elemento (LCP)</th><th>CLS</th><th>Peso</th><th>Requisições</th></tr></thead><tbody>
+        <tr><td><code>/</code></td><td>0,76 s</td><td>1,21 s</td><td><span class="pill p-bad">0,255</span></td><td><span class="pill p-bad">18,19 MB</span></td><td>98</td></tr>
+        <tr><td><code>/lojas</code></td><td>0,50 s</td><td><span class="pill p-warn">3,74 s</span></td><td><span class="pill p-good">0</span></td><td>3,52 MB</td><td>93</td></tr>
+      </tbody></table></div>
+      <p class="src">Mesmas condições da Lev: servidor em nuvem, sem limitar a rede.</p>
+    </div>
+  </section>
+
+  <!-- MARCA -->
+  <section id="v-marca" class="grid" hidden>
+    <div class="card s12"><h3>O que a imprensa e o varejo mostram</h3>
+      <div class="issue"><div class="sev" style="background:var(--onn)"></div><div><b>Onn é a marca de scooters elétricas do Grupo Lev</b><span>Abriu a primeira loja exclusiva no Leblon (Rio), com planos de unidades em Ipanema, Botafogo e Flamengo e de pontos store-in-store. <a class="src" href="https://monitormercantil.com.br/onn-abre-lojas-no-rio-e-lanca-scooter-eletrica-brasileira/">Monitor Mercantil</a></span></div></div>
+      <div class="issue"><div class="sev" style="background:var(--lev)"></div><div><b>Meta de dobrar a receita em 2026, com o Magalu como parceiro</b><span>Segundo o Brazil Journal, a Lev investiu R$ 4 milhões no lançamento da Onn, e o modelo N1 chegou a 21% do faturamento. <a class="src" href="https://braziljournal.com/a-lev-quer-dobrar-a-receita-este-ano-e-isso-passa-pelo-magalu">Brazil Journal</a></span></div></div>
+      <div class="issue"><div class="sev" style="background:var(--warn)"></div><div><b>Os modelos Onn são achados no varejo, não no site da marca</b><span>Na busca, quem aparece com "Lev Onn P500" e "P1000" são as páginas do <a class="src" href="https://www.magazineluiza.com.br/busca/onn/">Magazine Luiza</a>. O site onn-brasil.com não apareceu em nenhuma das buscas pela marca que fizemos. Isso é coerente com a falta de páginas por modelo e com a canônica quebrada.</span></div></div>
+      <div class="issue"><div class="sev" style="background:var(--warn)"></div><div><b>Reputação</b><span>A Lev tem página no <a class="src" href="https://www.reclameaqui.com.br/lev-light-electric-vehicles/lev-com-problemas_YUoU84dS4owU6_Kc/">Reclame Aqui</a> (Lev Light Electric Vehicles), com reclamações sobre assistência e sobre troca de produto comprado pelo Magalu. A nota atual não apareceu na busca, então é melhor conferir direto na página. Há marcas de nome parecido (Leva Motors) que podem confundir o consumidor.</span></div></div>
+    </div>
+    <div class="card s12"><h3>O que não dá para medir sem ferramenta paga ou acesso da marca</h3>
+      <div class="tw"><table><thead><tr><th>Dado</th><th>Onde conseguir de graça</th></tr></thead><tbody>
+        <tr><td>Cliques, impressões e posições no Google</td><td>Google Search Console (exige acesso de dono do site)</td></tr>
+        <tr><td>Visitas, origem do tráfego e conversões</td><td>Google Analytics 4 da marca</td></tr>
+        <tr><td>Core Web Vitals de usuários reais</td><td>PageSpeed Insights / relatório CrUX (precisa de volume de visitas)</td></tr>
+        <tr><td>Backlinks</td><td>Search Console (aba Links) e Bing Webmaster Tools</td></tr>
+        <tr><td>Menções em respostas de IA</td><td>Testes manuais no ChatGPT, Gemini e Perplexity com uma lista fixa de perguntas</td></tr>
+      </tbody></table></div>
+    </div>
+  </section>
+
+  <!-- PLANO -->
+  <section id="v-plano" class="grid" hidden>
+    <div class="card s12"><h3>Plano de ação por prioridade</h3>
+      <div class="tw"><table><thead><tr><th>Prioridade</th><th>Site</th><th>Ação</th><th>Esforço</th></tr></thead><tbody>
+        <tr><td><span class="pill p-bad">Agora</span></td><td>Onn</td><td>Corrigir a canônica da home para <code>https://onn-brasil.com/</code></td><td>Minutos</td></tr>
+        <tr><td><span class="pill p-bad">Agora</span></td><td>Onn</td><td>Gerar sitemap.xml e corrigir as linhas Sitemap e Host do robots.txt</td><td>Horas</td></tr>
+        <tr><td><span class="pill p-bad">Agora</span></td><td>Onn</td><td>Registrar onn-brasil.com.br e redirecionar com 301 para o .com</td><td>Horas</td></tr>
+        <tr><td><span class="pill p-bad">Agora</span></td><td>Lev</td><td>Apagar o produto de teste e a cópia; aplicar 301 nos 12 pares duplicados</td><td>Horas</td></tr>
+        <tr><td><span class="pill p-warn">Este mês</span></td><td>Onn</td><td>Título, description e Open Graph em /lojas; título e description da home</td><td>Horas</td></tr>
+        <tr><td><span class="pill p-warn">Este mês</span></td><td>Onn</td><td>Reduzir a home de 18 MB para menos de 4 MB (vídeo e imagens para celular, lazy load)</td><td>Dias</td></tr>
+        <tr><td><span class="pill p-warn">Este mês</span></td><td>Ambos</td><td>Reservar altura de banners e carrosséis para levar o CLS da home a menos de 0,1</td><td>Dias</td></tr>
+        <tr><td><span class="pill p-warn">Este mês</span></td><td>Lev</td><td>Descriptions nas 17 páginas; noindex nas 4 landing pages <code>/pages/google-*</code></td><td>Horas</td></tr>
+        <tr><td><span class="pill p-warn">Este mês</span></td><td>Lev</td><td>Encurtar os 8 títulos do blog e adicionar o schema Article</td><td>Horas</td></tr>
+        <tr><td><span class="pill">Trimestre</span></td><td>Onn</td><td>Criar páginas para N1, P500 e P1000 com Product schema, e uma página por loja com LocalBusiness</td><td>Semanas</td></tr>
+        <tr><td><span class="pill">Trimestre</span></td><td>Lev</td><td>Texto alternativo nas 1.751 imagens, começando pelas de produto</td><td>Semanas</td></tr>
+        <tr><td><span class="pill">Trimestre</span></td><td>Ambos</td><td>llms.txt próprio com modelos, preços, lojas, garantia e assistência</td><td>Horas</td></tr>
+        <tr><td><span class="pill">Trimestre</span></td><td>Lev</td><td>Pautas do blog voltadas à compra: autonomia, legislação, custo por km, manutenção, comparativos</td><td>Contínuo</td></tr>
+        <tr><td><span class="pill">Trimestre</span></td><td>Ambos</td><td>Ativar Search Console e Bing Webmaster nos dois domínios para medir posições e backlinks</td><td>Horas</td></tr>
+      </tbody></table></div>
+    </div>
+  </section>
+
+  <!-- MÉTODO -->
+  <section id="v-metodo" class="grid" hidden>
+    <div class="card s12"><h3>Como os dados foram coletados</h3>
+      <p><b>Rastreio:</b> a Lev foi lida a partir do sitemap da Shopify (144 URLs) e dos links internos. A Onn não tem sitemap, então foi lida seguindo os links da home num navegador real, já que os links só aparecem via JavaScript. Em cada página verificamos status HTTP, título, description, H1, canônica, robots, hreflang, imagens sem alt, contagem de palavras, dados estruturados e Open Graph.</p>
+      <p><b>Desempenho:</b> navegador Chromium emulando um Pixel 7, medindo primeira pintura, LCP, CLS, peso transferido e número de requisições. A coleta foi feita de um servidor em nuvem e sem limitar a rede, então os tempos são otimistas. O PageSpeed Insights do Google recusou as consultas por limite de uso.</p>
+      <p><b>Marca:</b> buscas na web em 30/11/2026. As fontes estão linkadas na aba Marca na web.</p>
+      <p><b>Limites:</b> 43 das 61 páginas de produto da Lev não foram lidas, porque a loja bloqueou o rastreador por excesso de requisições (HTTP 429). Os totais de produto valem para as 18 lidas. Tráfego, palavras-chave e backlinks não foram estimados.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  const ids=['resumo','lev','onn','marca','plano','metodo'];
+  function show(){
+    const id=ids.includes(location.hash.slice(1))?location.hash.slice(1):'resumo';
+    ids.forEach(x=>{document.getElementById('v-'+x).hidden=x!==id});
+    document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));
+  }
+  addEventListener('hashchange',show);show();
+})();
+</script>
