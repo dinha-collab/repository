@@ -1,0 +1,359 @@
+<title>Relatórios Lev × Onn</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: barra lateral fixa com os kits de ferramentas + área de relatório em grade de painéis */
+:root{
+  --bg:#f4f6f9; --panel:#ffffff; --fg:#17202e; --muted:#5d6878; --line:#dfe4ec; --soft:#eef2f7;
+  --accent:#1f5fbf; --accent-soft:#e3edfb;
+  --c1:#1f5fbf; --c2:#16a39a; --c3:#e0902b; --c4:#8a5cc7; --c5:#d4566b; --c6:#7f8a99;
+  --good:#1c8a4e; --warn:#c27a0e; --bad:#c43b3b;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141c; --panel:#161d28; --fg:#e4e9f1; --muted:#97a3b4; --line:#273142; --soft:#1c2533;
+  --accent:#6ea2ff; --accent-soft:#1b2a44;
+  --c1:#6ea2ff; --c2:#3cc9bf; --c3:#f0aa4f; --c4:#ad87e8; --c5:#ef7d8f; --c6:#8995a6;
+  --good:#45c07c; --warn:#e3a43a; --bad:#ef6b6b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --panel:#161d28; --fg:#e4e9f1; --muted:#97a3b4; --line:#273142; --soft:#1c2533;
+  --accent:#6ea2ff; --accent-soft:#1b2a44;
+  --c1:#6ea2ff; --c2:#3cc9bf; --c3:#f0aa4f; --c4:#ad87e8; --c5:#ef7d8f; --c6:#8995a6;
+  --good:#45c07c; --warn:#e3a43a; --bad:#ef6b6b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.5}
+.app{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:20px 0 40px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{padding:0 20px 16px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.brand b{display:block;font-size:15px}
+.brand span{color:var(--muted);font-size:12px}
+.grp{padding:12px 20px 4px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+nav a{display:flex;justify-content:space-between;gap:8px;padding:6px 20px;color:var(--fg);text-decoration:none;font-size:13.5px;border-left:3px solid transparent}
+nav a:hover{background:var(--soft)}
+nav a.on{background:var(--accent-soft);border-left-color:var(--accent);color:var(--accent);font-weight:600}
+nav a:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+main{padding-block:24px 60px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));min-width:0}
+.mobnav{display:none;margin-bottom:16px}
+.mobnav select{width:100%;padding:10px;font:inherit;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+.note{font-size:12px;color:var(--muted);background:var(--soft);border:1px dashed var(--line);border-radius:6px;padding:8px 12px;margin-bottom:18px}
+.crumb{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+h1{font-size:26px;margin:2px 0 6px;text-wrap:balance;letter-spacing:-.01em}
+.lead{color:var(--muted);max-width:70ch;margin:0 0 14px}
+.query{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.chip{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:4px 10px;color:var(--muted)}
+.chip b{color:var(--fg);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.card h3{font-size:13px;margin:0 0 12px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.card h3 small{font-weight:400;color:var(--muted)}
+.s12{grid-column:span 12}.s8{grid-column:span 8}.s6{grid-column:span 6}.s4{grid-column:span 4}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);grid-column:span 12}
+.kpi{padding:14px 16px;border-right:1px solid var(--line)}
+.kpi:last-child{border-right:0}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi .d{font-size:12px;font-variant-numeric:tabular-nums}
+.up{color:var(--good)}.dn{color:var(--bad)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.k{color:var(--accent);font-weight:500}
+.pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;font-weight:600;background:var(--soft);color:var(--muted)}
+.p-good{background:color-mix(in srgb,var(--good) 15%,transparent);color:var(--good)}
+.p-warn{background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn)}
+.p-bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.p-info{background:var(--accent-soft);color:var(--accent)}
+svg text{fill:var(--muted);font-family:var(--sans);font-size:11px}
+.gridl{stroke:var(--line);stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.bars .row{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:10px;align-items:center;font-size:13px;margin-bottom:8px}
+.bars .track{height:10px;background:var(--soft);border-radius:3px;overflow:hidden}
+.bars .fill{height:100%;border-radius:3px}
+.bars .val{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;min-width:48px;text-align:right}
+.donut{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.donut svg{flex:0 0 140px}
+.issues .it{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.issues .it:last-child{border-bottom:0}
+.sev{width:8px;height:28px;border-radius:2px}
+.gauge{text-align:center}
+.gauge .big{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.gauge small{color:var(--muted)}
+.geo{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:360px;margin:auto}
+.geo div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tcard{border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--soft)}
+.tcard b{display:block;margin-bottom:4px}
+.tcard ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:12.5px}
+.ad{border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:10px}
+.ad .u{font-size:12px;color:var(--muted)}
+.ad .t{color:var(--accent);font-size:15px;font-weight:500;margin:2px 0}
+.ad p{margin:0;font-size:13px;color:var(--muted)}
+.feed .it{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.feed .it:last-child{border-bottom:0}
+.feed .m{font-size:12px;color:var(--muted)}
+.pdf{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.page{aspect-ratio:1/1.3;border:1px solid var(--line);border-radius:4px;background:var(--panel);padding:10px;display:flex;flex-direction:column;gap:6px;max-width:100%}
+.page .ph{height:8px;background:var(--soft);border-radius:2px}
+.page .bl{flex:1;background:var(--accent-soft);border-radius:3px}
+.page b{font-size:12px}
+@media (max-width:980px){.s8,.s6,.s4{grid-column:span 12}}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr} aside{display:none} .mobnav{display:block}
+  main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .kpi{border-right:0;border-bottom:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:no-preference){.card,.kpis{animation:fade .25s ease-out}@keyframes fade{from{opacity:.6;transform:translateY(3px)}to{opacity:1;transform:none}}}
+</style>
+
+<style>
+.warn{font-size:13px;background:color-mix(in srgb,var(--warn) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);color:var(--fg);border-radius:6px;padding:10px 14px;margin-bottom:18px}
+.warn b{color:var(--warn)}
+.cmp{grid-column:span 12;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.cmp .kpi .v{font-size:15px;display:flex;justify-content:space-between;gap:8px;margin-top:4px}
+.cmp .kpi .v span{display:flex;align-items:center;gap:6px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:600px){.vs{grid-template-columns:1fr}}
+.vs h4{margin:0 0 8px;font-size:13px;display:flex;align-items:center;gap:6px}
+</style>
+<div class="app">
+  <aside><div class="brand"><b>Lev × Onn</b><span>Relatórios comparativos · dados de exemplo</span></div><nav id="nav"></nav></aside>
+  <main>
+    <div class="mobnav"><label for="msel" class="crumb">Relatório</label><select id="msel"></select></div>
+    <div class="warn"><b>Dados de exemplo.</b> Todos os números desta página foram inventados para mostrar o formato do relatório. Eles não medem o desempenho real de golev.com.br nem de onn-brasil.com e não vêm do Semrush. Os nomes dos concorrentes também são fictícios.</div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<script>
+(function(){
+const fmt=n=>new Intl.NumberFormat('pt-BR').format(n);
+const cmp=n=>n>=1e6?(n/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':n>=1e3?(n/1e3).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':fmt(Math.round(n));
+const brl=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const series=(n,base,vol,trend)=>{let v=base,a=[];for(let i=0;i<n;i++){v=Math.max(1,v*(1+trend)+(rnd()-.5)*vol*base);a.push(Math.round(v))}return a};
+const MESES=['dez','jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov'];
+const DIAS=Array.from({length:30},(_,i)=>i%5===0?(i+1)+'/11':'');
+const C=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)'];
+const L={n:'Lev',d:'golev.com.br',c:C[0]}, O={n:'Onn',d:'onn-brasil.com',c:C[1]};
+const COMP=['concorrente-bikes.com.br','eletromob.com.br','scooterbr.com.br'];
+const dot=c=>`<i class="dot" style="background:${c}"></i>`;
+
+/* ---------- componentes ---------- */
+const kpis=a=>`<div class="kpis">${a.map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div>${k[2]?`<div class="d ${String(k[2]).startsWith('-')?'dn':'up'}">${k[2]}</div>`:''}</div>`).join('')}</div>`;
+const vk=a=>`<div class="cmp">${a.map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v"><span>${dot(L.c)}${k[1]}</span><span>${dot(O.c)}${k[2]}</span></div></div>`).join('')}</div>`;
+const card=(t,body,s=12,sub='')=>`<div class="card s${s}"><h3>${t}${sub?`<small>${sub}</small>`:''}</h3>${body}</div>`;
+const legend=(n,cols)=>`<div class="legend">${n.map((x,i)=>`<span><i style="background:${(cols||C)[i%6]}"></i>${x}</span>`).join('')}</div>`;
+const LO=[L.n+' · '+L.d,O.n+' · '+O.d];
+function line(sets,labels,names,cols){
+  cols=cols||C;const W=640,H=210,P={l:44,r:10,t:10,b:24};
+  const max=Math.max(...sets.flat())*1.1, nice=Math.pow(10,Math.floor(Math.log10(max))); const top=Math.ceil(max/nice)*nice;
+  const x=i=>P.l+i*(W-P.l-P.r)/(labels.length-1), y=v=>H-P.b-v/top*(H-P.t-P.b);
+  let g='';for(let i=0;i<=4;i++){const v=top*i/4;g+=`<line class="gridl" x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${P.l-6}" y="${y(v)+4}" text-anchor="end">${cmp(Math.round(v))}</text>`}
+  labels.forEach((l,i)=>{g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${l}</text>`});
+  sets.forEach((s,k)=>{const pts=s.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+    g+=`<polygon points="${x(0)},${y(0)} ${pts} ${x(s.length-1)},${y(0)}" style="fill:${cols[k]};opacity:.08"/><polyline points="${pts}" fill="none" style="stroke:${cols[k]}" stroke-width="2"/><circle cx="${x(s.length-1)}" cy="${y(s[s.length-1])}" r="3.5" style="fill:${cols[k]}"/>`});
+  return `<div class="tw"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="gráfico de linha">${g}</svg></div>`+(names?legend(names,cols):'');
+}
+function gbars(a,b,labels){
+  const W=640,H=200,P={l:40,r:10,t:10,b:24},max=Math.max(...a,...b)*1.15,bw=(W-P.l-P.r)/a.length;
+  let g='';for(let i=0;i<=3;i++){const v=max*i/3,yy=H-P.b-(v/max)*(H-P.t-P.b);g+=`<line class="gridl" x1="${P.l}" x2="${W-P.r}" y1="${yy}" y2="${yy}"/><text x="${P.l-6}" y="${yy+4}" text-anchor="end">${cmp(Math.round(v))}</text>`}
+  a.forEach((v,i)=>{[v,b[i]].forEach((vv,k)=>{const h=vv/max*(H-P.t-P.b);g+=`<rect x="${P.l+i*bw+bw*.14+k*bw*.36}" y="${H-P.b-h}" width="${bw*.34}" height="${h}" rx="2" style="fill:${C[k]}"/>`});g+=`<text x="${P.l+i*bw+bw/2}" y="${H-6}" text-anchor="middle">${labels[i]}</text>`});
+  return `<div class="tw"><svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg></div>`+legend(['Lev','Onn']);
+}
+const bars=(items,suffix='')=>{const m=Math.max(...items.map(i=>i[1]));return `<div class="bars">${items.map((it,i)=>`<div class="row"><span>${it[0]}</span><div class="track"><div class="fill" style="width:${it[1]/m*100}%;background:${it[2]||C[i%6]}"></div></div><span class="val">${suffix?String(it[1]).replace('.',',')+suffix:cmp(it[1])}</span></div>`).join('')}</div>`};
+const pbars=(items,suffix='')=>{const m=Math.max(...items.flatMap(i=>[i[1],i[2]]));const f=v=>suffix?String(v).replace('.',',')+suffix:cmp(v);return `<div class="bars">${items.map(it=>`<div class="row"><span>${it[0]}</span><div style="display:grid;gap:3px"><div class="track"><div class="fill" style="width:${it[1]/m*100}%;background:${L.c}"></div></div><div class="track"><div class="fill" style="width:${it[2]/m*100}%;background:${O.c}"></div></div></div><span class="val">${f(it[1])}<br>${f(it[2])}</span></div>`).join('')}</div>`+legend(['Lev','Onn'])};
+function donut(items,center){
+  const tot=items.reduce((a,b)=>a+b[1],0);let a0=-Math.PI/2,g='';const R=60,r=40,cx=70,cy=70;
+  items.forEach((it,i)=>{const a1=a0+it[1]/tot*Math.PI*2,lg=a1-a0>Math.PI?1:0;
+    const p=(a,rr)=>`${cx+rr*Math.cos(a)},${cy+rr*Math.sin(a)}`;
+    g+=`<path d="M${p(a0,R)} A${R},${R} 0 ${lg} 1 ${p(a1,R)} L${p(a1,r)} A${r},${r} 0 ${lg} 0 ${p(a0,r)}Z" style="fill:${it[2]||C[i%6]}"/>`;a0=a1});
+  if(center)g+=`<text x="70" y="75" text-anchor="middle" style="fill:var(--fg);font-size:16px;font-weight:600">${center}</text>`;
+  return `<div class="donut"><svg viewBox="0 0 140 140" width="140" height="140">${g}</svg><div class="legend" style="flex-direction:column;gap:6px">${items.map((it,i)=>`<span><i style="background:${it[2]||C[i%6]}"></i>${it[0]} · <b style="color:var(--fg)">${Math.round(it[1]/tot*100)}%</b></span>`).join('')}</div></div>`;
+}
+const vs=(a,b)=>`<div class="vs"><div><h4>${dot(L.c)}Lev</h4>${a}</div><div><h4>${dot(O.c)}Onn</h4>${b}</div></div>`;
+const table=(cols,rows)=>`<div class="tw"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i===0?' class="k"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const pill=(t,k='')=>`<span class="pill ${k?'p-'+k:''}">${t}</span>`;
+const issues=a=>`<div class="issues">${a.map(i=>`<div class="it"><div class="sev" style="background:var(--${i[0]})"></div><div>${i[1]}</div><b style="font-variant-numeric:tabular-nums">${fmt(i[2])}</b></div>`).join('')}</div>`;
+const gauge=(v,label,col='good',shown)=>`<div class="gauge"><svg viewBox="0 0 140 80" width="170" style="max-width:100%"><path d="M10,70 A60,60 0 0 1 130,70" fill="none" style="stroke:var(--soft)" stroke-width="12"/><path d="M10,70 A60,60 0 0 1 130,70" fill="none" style="stroke:var(--${col})" stroke-width="12" stroke-dasharray="${v/100*188.5} 300"/></svg><div class="big">${shown??v}</div><small>${label}</small></div>`;
+const kd=v=>pill(v+'%',v>=70?'bad':v>=50?'warn':'good');
+const intent=t=>pill({I:'Informacional',C:'Comercial',T:'Transacional',N:'Navegacional'}[t],'info');
+const pos=p=>p?p:'<span style="color:var(--muted)">—</span>';
+const delta=v=>v>0?`<span class="up">▲ ${v}</span>`:v<0?`<span class="dn">▼ ${-v}</span>`:'<span style="color:var(--muted)">=</span>';
+const slug=k=>'/'+k.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ /g,'-');
+
+const KW=[['bicicleta elétrica',90500,74,'C'],['scooter elétrica',49500,61,'C'],['bike elétrica',33100,70,'C'],['bicicleta elétrica preço',22200,58,'T'],['scooter elétrica sem cnh',14800,42,'I'],['bicicleta elétrica cruiser',6600,38,'C'],['scooter elétrica 1000w',5400,35,'C'],['lei bicicleta elétrica',4400,29,'I'],['autonomia bicicleta elétrica',2900,24,'I'],['bicicleta elétrica com cesta',2400,31,'T'],['scooter elétrica para adulto',3600,40,'C'],['loja de bicicleta elétrica rj',1900,27,'N']];
+const posL=[4,0,6,5,0,1,0,7,3,2,0,1], posO=[0,8,0,0,3,0,2,0,0,0,4,0];
+
+/* ---------- relatórios ---------- */
+const R=[
+['SEO','domain-overview','Visão geral do domínio','Autoridade, tráfego orgânico e pago, backlinks e concorrentes, lado a lado.',
+ ()=>vk([['Authority Score','34','12'],['Tráfego orgânico','68,2 mil','9,4 mil'],['Palavras-chave','7.840','1.120'],['Tráfego pago','4,1 mil','2,6 mil'],['Backlinks','18,6 mil','1,3 mil'],['Domínios de referência','1.204','146']])
+ +card('Tráfego orgânico',line([series(12,52000,.08,.025),series(12,3000,.15,.11)],MESES,LO,[L.c,O.c]),8,'últimos 12 meses')
+ +card('Distribuição de posições',pbars([['Top 3',420,64],['4–10',1180,190],['11–20',1890,302],['21–50',2310,338],['51–100',2040,226]]),4)
+ +card('Principais palavras orgânicas',vs(table(['Palavra-chave','Pos.','Tráfego %'],[['lev bicicleta elétrica',1,'21,4%'],['bicicleta elétrica cruiser',1,'9,8%'],['bike elétrica',6,'6,1%'],['bicicleta elétrica preço',5,'4,7%']]),table(['Palavra-chave','Pos.','Tráfego %'],[['onn scooter',1,'38,2%'],['scooter elétrica sem cnh',3,'12,9%'],['onn n1',1,'10,4%'],['scooter elétrica 1000w',2,'7,3%']])),12)
+ +card('Principais concorrentes orgânicos',table(['Domínio','Concorrência com Lev','Concorrência com Onn','Tráfego'],COMP.map((d,i)=>[d,pill((62-i*14)+'%','info'),pill((28+i*16)+'%','info'),cmp(140000-i*38000)])),12)],
+
+['SEO','organic-research','Pesquisa orgânica','Palavras-chave e páginas que trazem tráfego orgânico, com mudanças de posição.',
+ ()=>vk([['Palavras-chave','7.840','1.120'],['Tráfego','68,2 mil','9,4 mil'],['Custo do tráfego','R$ 96 mil','R$ 18 mil'],['Novas no mês','512','288'],['Perdidas no mês','204','41']])
+ +card('Posições por palavra-chave',table(['Palavra-chave','Intenção','Volume','KD','Lev','Onn'],KW.map((k,i)=>[k[0],intent(k[3]),fmt(k[1]),kd(k[2]),pos(posL[i]),pos(posO[i])])),12)
+ +card('Páginas com mais tráfego',vs(bars([['/pages/cruiser',14200],['/collections/bicicletas',9800],['/pages/ebikel',6100],['/blogs/news',2400],['/pages/lojas',1900]].map(x=>[...x,L.c])),bars([['/',6900],['/lojas',1800],['/pdfs/guia-basico',420]].map(x=>[...x,O.c]))),12)],
+
+['SEO','keyword-overview','Visão geral de palavra-chave','Volume, dificuldade, CPC, intenção e quem ranqueia para uma palavra-chave do nicho.',
+ ()=>`<div class="query"><span class="chip">palavra: <b>scooter elétrica</b></span><span class="chip">base: <b>Brasil</b></span></div>`
+ +kpis([['Volume mensal','49.500',''],['Dificuldade (KD)','61% · difícil',''],['CPC','R$ 1,42',''],['Intenção','Comercial',''],['Posição Lev','—',''],['Posição Onn','8','']])
+ +card('Tendência de busca',line([[52,55,58,61,66,70,68,72,78,84,93,100]],MESES),8,'interesse relativo')
+ +card('Variações',table(['Palavra-chave','Volume','KD'],[['scooter elétrica sem cnh',14800,42],['scooter elétrica 1000w',5400,35],['scooter elétrica preço',8100,47],['scooter elétrica adulto',3600,40]].map(r=>[r[0],fmt(r[1]),kd(r[2])])),4)
+ +card('Quem aparece na primeira página',table(['Pos.','Domínio','Authority Score','Tipo'],[[1,'marketplace-a.com.br',78,'Varejo'],[2,'scooterbr.com.br',41,'Loja'],[3,'eletromob.com.br',36,'Loja'],[5,'portal-noticias.com.br',72,'Notícia'],[8,O.d,12,pill('Onn','info')]]),12)],
+
+['SEO','keyword-magic','Keyword Magic Tool','Banco de ideias de palavras-chave do nicho, agrupadas por tema.',
+ ()=>`<div class="query"><span class="chip">semente: <b>elétrica</b></span><span class="chip">resultados: <b>48.210</b></span></div>`
+ +card('Grupos',bars([['bicicleta',18420],['scooter',9810],['moto',8740],['preço',6130],['sem cnh',3980],['autonomia',2210],['bateria',1980]]),4)
+ +card('Ideias',table(['Palavra-chave','Intenção','Volume','KD','CPC'],[['bicicleta elétrica feminina','T',8100],['scooter elétrica sem cnh','I',14800],['bicicleta elétrica com cesta','T',2400],['quanto custa uma bicicleta elétrica','I',6600],['scooter elétrica precisa de placa','I',4400],['bicicleta elétrica para subida','C',1600]].map(r=>[r[0],intent(r[1]),fmt(r[2]),kd(20+Math.floor(rnd()*50)),brl(.6+rnd()*1.6)])),8)],
+
+['SEO','keyword-strategy','Keyword Strategy Builder','Pilares de conteúdo sugeridos para cada marca.',
+ ()=>card('Pilares e clusters',table(['Pilar','Marca','Subpáginas','Volume','KD médio'],[['bicicleta elétrica','Lev',12,'210 mil',kd(62)],['bicicleta elétrica cruiser','Lev',6,'38 mil',kd(37)],['manutenção de bike elétrica','Lev',8,'24 mil',kd(22)],['scooter elétrica sem cnh','Onn',9,'66 mil',kd(41)],['scooter elétrica preço','Onn',7,'41 mil',kd(46)],['mobilidade urbana elétrica','Ambas',10,'52 mil',kd(33)]]),12)],
+
+['SEO','keyword-gap','Keyword Gap','Palavras-chave que uma marca tem e a outra não, e lacunas frente aos concorrentes.',
+ ()=>card('Resumo das lacunas',bars([['Em comum',310],['Só a Lev',7530,L.c],['Só a Onn',810,O.c],['Faltam para as duas',3240,'var(--bad)'],['Fracas nas duas',920,'var(--warn)']]),5)
+ +card('Faltantes para as duas marcas',table(['Palavra-chave','Volume','Lev','Onn','concorrente-bikes','scooterbr'],[['moto elétrica sem cnh',12100],['bicicleta elétrica dobrável',5400],['patinete elétrico adulto',9900],['bateria de bicicleta elétrica',3600],['financiamento bicicleta elétrica',1300]].map(r=>[r[0],fmt(r[1]),'—','—',1+Math.floor(rnd()*9),1+Math.floor(rnd()*15)])),7)],
+
+['SEO','backlink-gap','Backlink Gap','Sites que linkam para concorrentes e ainda não para Lev ou Onn.',
+ ()=>card('Oportunidades',table(['Domínio de referência','AS','Lev','Onn','concorrente-bikes','scooterbr'],[['portal-mobilidade.com.br',52],['blog-ciclismo.com',38],['revista-urbana.com.br',61],['guia-sustentavel.com.br',33],['noticias-auto.com.br',67]].map(r=>[r[0],r[1],r[0].startsWith('revista')?'3':'—','—',1+Math.floor(rnd()*12),Math.floor(rnd()*6)])),12)],
+
+['SEO','backlink-analytics','Backlink Analytics','Perfil de links: domínios de referência, âncoras e tipos de link.',
+ ()=>vk([['Authority Score','34','12'],['Domínios de referência','1.204','146'],['Backlinks','18,6 mil','1,3 mil'],['Novos no mês','38','22'],['Perdidos no mês','17','3']])
+ +card('Domínios de referência',line([series(12,1050,.03,.012),series(12,60,.08,.08)],MESES,LO,[L.c,O.c]),8)
+ +card('Follow × nofollow',vs(donut([['Follow',68],['Nofollow',32]]),donut([['Follow',54],['Nofollow',46]])),4)
+ +card('Principais âncoras',vs(table(['Âncora','Domínios'],[['lev',284],['golev.com.br',140],['bicicleta elétrica lev',61],['clique aqui',48]]),table(['Âncora','Domínios'],[['onn',58],['onn-brasil.com',31],['scooter elétrica onn',14],['grupo lev',9]])),12)],
+
+['SEO','backlink-audit','Backlink Audit','Backlinks classificados por risco, para remover ou rejeitar.',
+ ()=>card('Pontuação tóxica',vs(gauge(14,'Lev · baixo risco','good'),gauge(22,'Onn · risco médio','warn')),5)
+ +card('Domínios para revisar',table(['Domínio','Marca','Toxicidade','Links','Ação'],[['diretorio-links.xyz','Lev',88,62,pill('Rejeitar','bad')],['artigos-gratis.info','Onn',79,14,pill('Rejeitar','bad')],['cupons-spam.net','Ambas',71,33,pill('Revisar','warn')]]),7)],
+
+['SEO','link-building','Link Building Tool','Prospecção de links e status do contato com cada site.',
+ ()=>vk([['Prospects','86','54'],['Em contato','14','9'],['Responderam','5','3'],['Links conquistados','3','1']])
+ +card('Prospects',table(['Domínio','Para','AS','Status'],[['portal-mobilidade.com.br','Lev',52,pill('Link ativo','good')],['revista-urbana.com.br','Onn',61,pill('Respondeu','info')],['blog-ciclismo.com','Lev',38,pill('E-mail enviado','warn')],['guia-sustentavel.com.br','Onn',33,pill('Novo')]]),12)],
+
+['SEO','position-tracking','Rastreamento de posição','Visibilidade diária num conjunto fixo de palavras-chave do nicho.',
+ ()=>`<div class="query"><span class="chip">local: <b>Rio de Janeiro, RJ</b></span><span class="chip">dispositivo: <b>Mobile</b></span><span class="chip">palavras: <b>120</b></span></div>`
+ +vk([['Visibilidade','11,2%','3,8%'],['Tráfego estimado','4.910','1.340'],['Posição média','18,4','31,2'],['Top 3','12','4'],['Top 10','31','9']])
+ +card('Visibilidade',line([series(30,11,.05,.002),series(30,3,.08,.008),series(30,14,.04,0)],DIAS,['Lev','Onn','concorrente-bikes.com.br'],[L.c,O.c,C[2]]),12)
+ +card('Rankings',table(['Palavra-chave','Lev','Dif.','Onn','Dif.'],KW.slice(0,8).map((k,i)=>[k[0],pos(posL[i]),posL[i]?delta(Math.round((rnd()-.4)*4)):'',pos(posO[i]),posO[i]?delta(Math.round((rnd()-.3)*4)):''])),12)],
+
+['SEO','site-audit','Auditoria do site','Pontuação de saúde técnica e principais problemas encontrados.',
+ ()=>card('Saúde do site',vs(gauge(81,'Lev · Site Health','good','81%'),gauge(63,'Onn · Site Health','warn','63%')),5)
+ +card('Relatórios temáticos',pbars([['Rastreabilidade',88,61],['HTTPS',98,97],['Core Web Vitals',72,48],['Links internos',84,70],['Marcação (schema)',66,35]],'%'),7)
+ +card('Principais problemas',vs(issues([['bad','Títulos duplicados',24],['warn','Imagens sem alt',1240],['warn','Meta descriptions ausentes',17],['c6','Páginas sem H1',15]]),issues([['bad','Sitemap ausente',1],['bad','Canônica inválida',1],['warn','Página sem título',1],['warn','Página pesada (> 5 MB)',1]])),12)],
+
+['SEO','on-page-checker','On Page SEO Checker','Ideias de otimização para as páginas mais importantes.',
+ ()=>card('Páginas e ideias',table(['Página','Marca','Palavra-chave alvo','Pos.','Ideias','Potencial'],[['/pages/cruiser','Lev','bicicleta elétrica cruiser',1,6,pill('Médio','warn')],['/collections/bicicletas','Lev','bicicleta elétrica',9,12,pill('Alto','good')],['/','Onn','scooter elétrica',8,14,pill('Alto','good')],['/lojas','Onn','loja scooter elétrica rj',12,9,pill('Alto','good')]]),12)],
+
+['SEO','seo-writing','SEO Writing Assistant','Avaliação de um texto antes de publicar.',
+ ()=>`<div class="query"><span class="chip">texto: <b>"Scooter elétrica precisa de CNH?"</b></span><span class="chip">marca: <b>Onn</b></span></div>`
+ +card('Nota geral',gauge(68,'de 10','good','6,8'),4)
+ +card('Recomendações',issues([['warn','Inclua "scooter elétrica sem cnh" no título',1],['warn','Aumente o texto para cerca de 1.400 palavras',1],['c6','Cite a resolução do Contran com link para a fonte',1],['good','Legibilidade adequada ao público',1]]),8)],
+
+['SEO','log-file','Log File Analyzer','Como o robô do Google percorre cada site.',
+ ()=>vk([['Hits do Googlebot (30 d)','84 mil','3,1 mil'],['Páginas rastreadas','1.420','12'],['Respostas 200','93%','71%'],['Erros 404','4%','26%']])
+ +card('Hits por dia',gbars(series(10,2800,.2,0),series(10,110,.3,0),Array.from({length:10},(_,i)=>(i+21)+'')),12)],
+
+['SEO','organic-insights','Organic Traffic Insights','Páginas de entrada com dados do Analytics e do Search Console.',
+ ()=>card('Páginas de entrada',table(['Página','Marca','Usuários','Cliques (GSC)','Impressões','Palavras'],[['/pages/cruiser','Lev','11.900','10.400','214 mil',412],['/collections/bicicletas','Lev','8.300','7.100','188 mil',298],['/','Onn','5.800','4.900','96 mil',140],['/lojas','Onn','1.500','1.200','31 mil',38]]),12)],
+
+['SEO local','listing-management','Gestão de listagens','Dados das lojas nos diretórios e mapas.',
+ ()=>vk([['Lojas cadastradas','14','4'],['Diretórios sincronizados','52 de 70','18 de 70'],['Com dado divergente','9','6'],['Nota média','4,5 ★','4,7 ★']])
+ +card('Status por diretório',table(['Diretório','Lev','Onn'],[['Perfil da Empresa no Google',pill('Sincronizado','good'),pill('Sincronizado','good')],['Apple Maps',pill('Divergente','warn'),pill('Ausente','bad')],['Bing Places',pill('Sincronizado','good'),pill('Ausente','bad')],['Waze',pill('Sincronizado','good'),pill('Divergente','warn')],['Facebook',pill('Sincronizado','good'),pill('Sincronizado','good')]]),12)],
+
+['SEO local','map-rank','Map Rank Tracker','Posição no Google Maps em cada ponto de uma grade sobre a zona sul do Rio.',
+ ()=>{const grid=(off)=>{let h='';for(let r=0;r<7;r++)for(let c=0;c<7;c++){const d=Math.abs(r-3)+Math.abs(c-3);const p=Math.max(1,Math.round(d*2+off+rnd()*3));h+=`<div style="background:${p<=3?'var(--good)':p<=10?'var(--warn)':'var(--bad)'}">${p>20?'20+':p}</div>`}return `<div class="geo">${h}</div>`};
+  return `<div class="query"><span class="chip">palavra: <b>loja de bicicleta elétrica</b> / <b>loja de scooter elétrica</b></span><span class="chip">centro: <b>Leblon, Rio</b></span></div>`
+  +vk([['Posição média','5,1','3,8'],['Pontos no top 3','17 de 49','22 de 49'],['Share of voice','24%','31%']])
+  +card('Grade de posições',vs(grid(0),grid(-1)),12)}],
+
+['SEO local','review-management','Gestão de avaliações','Avaliações das lojas em várias plataformas.',
+ ()=>vk([['Nota média','4,5 ★','4,7 ★'],['Avaliações (30 d)','96','41'],['Respondidas','78%','92%'],['Sem resposta','21','3']])
+ +card('Distribuição de notas',vs(bars([['5 ★',388],['4 ★',121],['3 ★',38],['2 ★',16],['1 ★',29]].map(x=>[...x,L.c])),bars([['5 ★',142],['4 ★',31],['3 ★',6],['2 ★',2],['1 ★',4]].map(x=>[...x,O.c]))),12)],
+
+['Tráfego e mercado','traffic-analytics','Traffic Analytics','Tráfego total estimado de cada site, por canal.',
+ ()=>vk([['Visitas','186 mil','41 mil'],['Visitantes únicos','121 mil','29 mil'],['Páginas por visita','3,8','1,6'],['Duração média','03:12','01:24'],['Taxa de rejeição','44%','61%']])
+ +card('Visitas por mês',line([series(12,150000,.06,.018),series(12,14000,.12,.09)],MESES,LO,[L.c,O.c]),12)
+ +card('Canais de tráfego',vs(donut([['Busca orgânica',41],['Direto',26],['Pago',14],['Social',11],['Referência',8]]),donut([['Social',34],['Direto',28],['Pago',19],['Busca orgânica',14],['Referência',5]])),12)],
+
+['Tráfego e mercado','market-explorer','Market Explorer','Participação de mercado no nicho de mobilidade elétrica leve.',
+ ()=>card('Participação de mercado',donut([['marketplace-a.com.br',31],['Lev',14,L.c],['concorrente-bikes.com.br',12],['eletromob.com.br',9],['Onn',3,O.c],['Outros',31,C[5]]]),6)
+ +card('Audiência por faixa etária',pbars([['18–24',12,21],['25–34',31,38],['35–44',29,24],['45–54',17,11],['55+',11,6]],'%'),6)],
+
+['Tráfego e mercado','eyeon','EyeOn','Novidades recentes dos concorrentes.',
+ ()=>card('Atividade dos concorrentes',`<div class="feed">${[['concorrente-bikes.com.br','Nova página: /black-friday-bicicletas-eletricas','Páginas · hoje'],['scooterbr.com.br','Novo anúncio: "Scooter elétrica sem CNH em 12x"','Anúncios · ontem'],['eletromob.com.br','Post: "Guia da lei de autopropelidos 2026"','Blog · 2 dias']].map(r=>`<div class="it"><b>${r[0]}</b> · ${r[1]}<div class="m">${r[2]}</div></div>`).join('')}</div>`,12)],
+
+['Conteúdo','topic-research','Topic Research','Temas e perguntas populares para pautas das duas marcas.',
+ ()=>`<div class="query"><span class="chip">tema: <b>mobilidade elétrica urbana</b></span></div>`
+ +card('Subtemas',`<div class="cards">${[['Legislação','Volume 18 mil · Onn',['Scooter elétrica precisa de CNH?','Onde posso andar de bike elétrica','Capacete é obrigatório?']],['Custo','Volume 14 mil · Ambas',['Quanto gasta de energia por mês','Bike elétrica x transporte público','Vale a pena financiar?']],['Bateria','Volume 9 mil · Lev',['Quanto dura a bateria','Como carregar corretamente','Quanto custa trocar']],['Uso na cidade','Volume 11 mil · Ambas',['Como levar criança na bike','Subidas: qual potência escolher','Andar na chuva estraga?']]].map(t=>`<div class="tcard"><b>${t[0]}</b><small style="color:var(--muted)">${t[1]}</small><ul>${t[2].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`,12)],
+
+['Conteúdo','brand-monitoring','Monitoramento de marca','Menções das marcas na web e nas redes, com sentimento.',
+ ()=>vk([['Menções (30 d)','412','268'],['Alcance estimado','2,4 mi','1,1 mi'],['Positivo','64%','71%'],['Negativo','11%','7%']])
+ +card('Menções por dia',line([series(30,14,.5,0),series(30,8,.6,.01)],DIAS,['Lev','Onn'],[L.c,O.c]),8)
+ +card('Sentimento',vs(donut([['Positivo',64,'var(--good)'],['Neutro',25,'var(--c6)'],['Negativo',11,'var(--bad)']]),donut([['Positivo',71,'var(--good)'],['Neutro',22,'var(--c6)'],['Negativo',7,'var(--bad)']])),4)],
+
+['Conteúdo','content-audit','Auditoria de conteúdo','Desempenho dos conteúdos publicados.',
+ ()=>card('Conteúdos',table(['Conteúdo','Marca','Sessões','Palavras ranqueadas','Status'],[['Lev lança bicicleta de fibra de abacaxi','Lev','3.100',64,pill('Bom','good')],['Como a Lev quer se tornar a Tesla das bikes','Lev','1.900',41,pill('Bom','good')],['Crescimento do PIB e mobilidade','Lev','120',4,pill('Reescrever','warn')],['Guia básico de uso Onn (PDF)','Onn','420',9,pill('Virar página','warn')]]),12)],
+
+['Busca com IA','ai-visibility','Visibilidade em IA','Como as marcas aparecem nas respostas de assistentes de IA.',
+ ()=>vk([['AI Visibility Score','29 / 100','11 / 100'],['Menções','184','42'],['Citações com link','37','6'],['Share of voice','13%','3%']])
+ +card('Menções por plataforma',pbars([['ChatGPT',72,18],['Visão geral de IA (Google)',54,11],['Perplexity',31,7],['Gemini',27,6]]),6)
+ +card('Share of voice nas respostas',donut([['marketplace-a.com.br',27],['Lev',13,L.c],['concorrente-bikes.com.br',18],['Onn',3,O.c],['Outros',39,C[5]]]),6)
+ +card('Prompts monitorados',table(['Prompt','Lev citada?','Onn citada?','Concorrente citado'],[['melhor bicicleta elétrica para cidade',pill('Sim · 2º','good'),pill('Não','bad'),'concorrente-bikes'],['scooter elétrica sem cnh vale a pena',pill('Não','bad'),pill('Sim · 4º','good'),'scooterbr'],['onde comprar bike elétrica no Rio',pill('Sim · 1º','good'),pill('Não','bad'),'eletromob'],['scooter elétrica brasileira',pill('Não','bad'),pill('Não','bad'),'scooterbr']]),12)],
+
+['Publicidade','advertising-research','Advertising Research','Palavras-chave compradas e anúncios de cada marca.',
+ ()=>vk([['Palavras pagas','184','96'],['Tráfego pago','4,1 mil','2,6 mil'],['Custo estimado','R$ 7,4 mil','R$ 4,8 mil'],['Anúncios únicos','22','11']])
+ +card('Anúncios',vs(`<div class="ad"><div class="u">Patrocinado · ${L.d}</div><div class="t">Bicicleta Elétrica Lev | Lojas no RJ, SP e SC</div><p>Cruiser, E-bike e acessórios. Teste numa loja perto de você.</p></div>`,`<div class="ad"><div class="u">Patrocinado · ${O.d}</div><div class="t">Scooter Elétrica Onn | Sem CNH na Cidade</div><p>Modelos N1, P500 e P1000. Conheça a loja do Leblon.</p></div>`),12)
+ +card('Palavras-chave pagas',table(['Palavra-chave','Marca','Pos.','Volume','CPC'],[['bicicleta elétrica rj','Lev',1,1900,1.62],['bike elétrica preço','Lev',2,4400,1.38],['scooter elétrica','Onn',3,49500,1.42],['scooter elétrica sem cnh','Onn',1,14800,1.21]].map(r=>[r[0],r[1],r[2],fmt(r[3]),brl(r[4])])),12)],
+
+['Publicidade','ppc-keyword','PPC Keyword Tool','Grupos de anúncios sugeridos para cada marca.',
+ ()=>card('Grupos de anúncios',table(['Grupo','Marca','Palavras','Volume','CPC médio'],[['Cruiser','Lev',18,'12 mil',brl(1.12)],['E-bike urbana','Lev',26,'48 mil',brl(1.55)],['Scooter sem CNH','Onn',21,'31 mil',brl(1.24)],['Scooter 1000W','Onn',14,'9 mil',brl(1.48)]]),12)],
+
+['Publicidade','pla-research','PLA Research','Anúncios de produto no Google Shopping.',
+ ()=>card('Anúncios de produto',table(['Produto','Domínio','Preço','Palavras que acionam','Pos.'],[['Bicicleta Elétrica Cruiser',L.d,'R$ 8.990,00',74,1],['Scooter Elétrica Onn P1000',O.d,'R$ 7.999,00',38,2],['Scooter Elétrica Onn P500',O.d,'R$ 6.999,00',22,3],['E-bike Urbana X','concorrente-bikes.com.br','R$ 6.490,00',91,1]]),12)],
+
+['Publicidade','ads-launch','Lançamento de anúncios','Campanhas ativas, investimento e resultado.',
+ ()=>vk([['Investimento','R$ 18,2 mil','R$ 11,6 mil'],['Cliques','12.400','8.900'],['Conversões','186','94'],['ROAS','6,1×','4,3×']])
+ +card('Campanhas',table(['Campanha','Marca','Rede','Status','Cliques','Conv.','CPA'],[['Black Friday Cruiser','Lev','Google Search',pill('Ativa','good'),5200,88,brl(98.2)],['Remarketing Lev','Lev','Meta',pill('Ativa','good'),4100,61,brl(74.5)],['Onn sem CNH','Onn','Google Search',pill('Ativa','good'),5600,58,brl(122.4)],['Loja Leblon','Onn','Meta',pill('Limitada','warn'),3300,36,brl(88.9)]]),12)],
+
+['Social','social-tracker','Social Tracker','Presença das marcas nas redes, comparada aos concorrentes.',
+ ()=>card('Seguidores no Instagram',line([series(12,96000,.02,.012),series(12,12000,.04,.07),series(12,64000,.02,.01)],MESES,['Lev','Onn','concorrente-bikes'],[L.c,O.c,C[2]]),8)
+ +card('Taxa de engajamento',bars([['Lev',2.4,L.c],['Onn',5.1,O.c],['concorrente-bikes',1.9],['scooterbr',3.2]],'%'),4)],
+
+['Social','social-analytics','Social Analytics','Desempenho dos perfis próprios.',
+ ()=>vk([['Alcance (30 d)','412 mil','238 mil'],['Interações','14,8 mil','12,2 mil'],['Novos seguidores','1.420','2.910'],['Posts','22','31']])
+ +card('Interações por dia da semana',gbars([1800,2100,1900,2400,2600,2200,1800],[1300,1500,1600,1900,2300,2100,1500],['seg','ter','qua','qui','sex','sáb','dom']),12)],
+
+['Relatórios','my-reports','Relatório mensal (PDF)','Estrutura do relatório mensal enviado às duas marcas.',
+ ()=>`<div class="query"><span class="chip">modelo: <b>Comparativo mensal Lev × Onn</b></span><span class="chip">envio: <b>todo dia 1º</b></span></div>`
+ +card('Páginas do relatório',`<div class="pdf">${['Capa','Resumo executivo','Tráfego orgânico','Posições rastreadas','Saúde técnica','Backlinks','Visibilidade em IA','Anúncios','Redes sociais','Próximos passos'].map(t=>`<div class="page"><b>${t}</b><div class="ph"></div><div class="ph" style="width:60%"></div><div class="bl"></div></div>`).join('')}</div>`,12)],
+];
+
+/* ---------- navegação ---------- */
+const nav=document.getElementById('nav'),sel=document.getElementById('msel'),view=document.getElementById('view');
+let g='',navH='',selH='';
+R.forEach(r=>{if(r[0]!==g){g=r[0];navH+=`<div class="grp">${g}</div>`;selH+=(selH?'</optgroup>':'')+`<optgroup label="${g}">`}
+  navH+=`<a href="#${r[1]}" data-id="${r[1]}">${r[2]}</a>`;selH+=`<option value="${r[1]}">${r[2]}</option>`});
+nav.innerHTML=navH;sel.innerHTML=selH+'</optgroup>';
+sel.addEventListener('change',()=>{location.hash=sel.value});
+function show(){
+  const id=location.hash.slice(1),r=R.find(x=>x[1]===id)||R[0];seed=11+R.indexOf(r)*31;
+  const body=r[4]();
+  view.innerHTML=`<div class="crumb">${r[0]}</div><h1>${r[2]}</h1><p class="lead">${r[3]}</p>`
+    +(body.startsWith('<div class="query"')?'':`<div class="query"><span class="chip">${dot(L.c)}<b>${L.d}</b></span><span class="chip">${dot(O.c)}<b>${O.d}</b></span><span class="chip">base: <b>Brasil · Google</b></span><span class="chip">período: <b>nov 2026</b></span></div>`)
+    +`<div class="grid">${body}</div>`;
+  nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.id===r[1]));sel.value=r[1];
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',show);show();
+})();
+</script>
