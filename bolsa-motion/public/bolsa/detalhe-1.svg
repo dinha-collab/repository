@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200"><defs><linearGradient id="lea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a4b2e"/><stop offset=".55" stop-color="#6b3520"/><stop offset="1" stop-color="#3d1d10"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2a6"/><stop offset=".45" stop-color="#c9a24c"/><stop offset="1" stop-color="#7d5a1c"/></linearGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
+<rect width="1200" height="1200" fill="url(#lea)"/><rect width="1200" height="1200" fill="#000" filter="url(#grain)"/>
+<rect width="1200" height="520" fill="#5a2c19"/><path d="M0 500 L1200 500" stroke="#d9b77a" stroke-width="9" stroke-dasharray="34 24"/>
+<rect x="380" y="380" width="440" height="330" rx="48" fill="url(#gold)"/><rect x="480" y="465" width="240" height="160" rx="26" fill="#5a2c19"/>
+<path d="M410 410 L790 410" stroke="#fff6d8" stroke-width="10" opacity=".7" stroke-linecap="round"/>
+</svg>
