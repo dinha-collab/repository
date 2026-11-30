@@ -29,7 +29,7 @@ export const manifesto = {
 };
 
 export const oportunidades = {
-  title: "Mais oportunidades de negócio em cada cliente",
+  title: "Mais oportunidades de receita em cada cliente",
   sub: "Da escolha da e-bike à manutenção, a Lev oferece diferentes caminhos para sua loja gerar receita e construir relacionamentos duradouros com os clientes.",
   cards: [
     {
