@@ -152,14 +152,7 @@
   font-size: 15px;
 }
 
-/* fábrica: cards com filete fino */
-.fab {
-  border: 0;
-}
-.fab-stat {
-  border: 0;
-  border-radius: 14px;
-}
+/* fábrica: igual à versão publicada */
 
 /* marca: linha de logos */
 .aw {
