@@ -1,33 +1,34 @@
-# Lançamento da bolsa: motion 360°
+# Lançamento da bolsa LEV | ONN × ZEE.DOG: motion 360°
 
-Vídeo de 15 s a 120 BPM, feito em Remotion, com áudio e entrega via ffmpeg. Sai em 3 formatos: 9:16, 1:1 e 16:9.
+Vídeo de 15 s, feito em Remotion, com áudio e entrega via ffmpeg. Sai em 9:16, 1:1 e 16:9.
+
+**Versão principal (`Bolsa-*`), estilo render:** só a bolsa, recortada, num estúdio de fundo branco,
+com sombra de contato e reflexo sutil. Não tem texto nem grafismo.
 
 | Tempo | Cena |
 |---|---|
-| 0–4 s | A luz atravessa o escuro e revela a bolsa. Entram "Nova coleção" e o nome. |
-| 4–7,5 s | No drop da música, a bolsa dá um giro completo de 360°, com contador de graus e o nome vazado ao fundo. |
-| 7,5–12 s | Mergulho no fecho e 3 closes de detalhes (1,5 s cada), ligados por cortes em chicote. |
-| 12–15 s | Cartão final com nome, tagline, data de lançamento e @. |
+| 0–4 s | A bolsa inteira de frente, flutuando, com aproximação lenta da câmera. Na batida, troca para o ângulo lateral. |
+| 4–7,5 s | No drop, o giro 360° tipo mesa giratória (7 ângulos reais, duas voltas), parando de frente. |
+| 7,5–12 s | Closes do logo Zee.Dog, do cordão neon e da etiqueta Lev / onn, com aproximação lenta. |
+| 12–15 s | A bolsa inteira de novo e fade para o branco. |
 
-## Trocar pelas fotos reais
-1. Coloque os PNG com **fundo transparente** em `public/bolsa/`:
-   - `frente.png`, `lateral.png` e `costas.png`, que fazem o giro.
-   - `detalhe-1.png`, `detalhe-2.png` e `detalhe-3.png`, os closes, de preferência quadrados ou verticais.
-2. Em `src/config.ts`, troque as extensões `.svg` por `.png` e preencha os textos e as cores.
-3. **Fotos de mesa giratória** (24–36 fotos, uma a cada 10–15°) dão um giro 360° real. Salve como
-   `public/bolsa/giro/000.png`, `001.png`… e ajuste `giratoria.quadros` no config.
-   Se o material for um **vídeo** da bolsa girando, extraia os quadros com o ffmpeg:
-   ```bash
-   ffmpeg -i giro.mp4 -vf "fps=36/DURACAO_EM_SEGUNDOS" public/bolsa/giro/%03d.png
-   ```
-   Para fotos em fundo branco ou verde, recorte antes (remove.bg, Photoshop) ou use o
-   `colorkey` do ffmpeg.
+**Versão alternativa (`Texto-*`):** a mesma estrutura, com títulos, etiquetas e cores da collab.
+
+## Fotos
+Os RAW originais (.ARW) ficam fora do repositório. Para refazer os arquivos de `public/bolsa/`:
+```bash
+uv run scripts/prep_photos.py <pasta com os .ARW> public/bolsa           # closes e fotos inteiras
+uv run scripts/prep_render.py <pasta com os .ARW> public/bolsa/render    # recortes no fundo branco
+```
+O recorte separa a bolsa preta do fundo claro e da mão pela luminância. Ele não é perfeito nas
+pontas das alças. Para um acabamento melhor, recorte os PNG no Photoshop ou no remove.bg e
+substitua os arquivos em `public/bolsa/render/` (mantendo o mesmo tamanho de tela).
 
 ## Comandos
 ```bash
 npm i
 npm run dev              # Remotion Studio (preview)
-scripts/render.sh        # renderiza tudo → out/final/bolsa_9x16.mp4, _1x1, _16x9, poster.png
-scripts/audio.sh         # só a trilha (música + efeitos, -14 LUFS)
+scripts/render.sh        # renderiza → out/final/bolsa_9x16.mp4, _1x1, _16x9, poster.png
+scripts/audio.sh         # trilha (música sintetizada + efeitos no corte, -14 LUFS)
 ./contact.sh Bolsa-9x16  # folha de contato para revisar
 ```
