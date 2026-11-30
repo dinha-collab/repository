@@ -1,0 +1,360 @@
+<title>Simulação de Relatórios Semrush</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: barra lateral fixa com os kits de ferramentas + área de relatório em grade de painéis */
+:root{
+  --bg:#f4f6f9; --panel:#ffffff; --fg:#17202e; --muted:#5d6878; --line:#dfe4ec; --soft:#eef2f7;
+  --accent:#1f5fbf; --accent-soft:#e3edfb;
+  --c1:#1f5fbf; --c2:#16a39a; --c3:#e0902b; --c4:#8a5cc7; --c5:#d4566b; --c6:#7f8a99;
+  --good:#1c8a4e; --warn:#c27a0e; --bad:#c43b3b;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141c; --panel:#161d28; --fg:#e4e9f1; --muted:#97a3b4; --line:#273142; --soft:#1c2533;
+  --accent:#6ea2ff; --accent-soft:#1b2a44;
+  --c1:#6ea2ff; --c2:#3cc9bf; --c3:#f0aa4f; --c4:#ad87e8; --c5:#ef7d8f; --c6:#8995a6;
+  --good:#45c07c; --warn:#e3a43a; --bad:#ef6b6b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --panel:#161d28; --fg:#e4e9f1; --muted:#97a3b4; --line:#273142; --soft:#1c2533;
+  --accent:#6ea2ff; --accent-soft:#1b2a44;
+  --c1:#6ea2ff; --c2:#3cc9bf; --c3:#f0aa4f; --c4:#ad87e8; --c5:#ef7d8f; --c6:#8995a6;
+  --good:#45c07c; --warn:#e3a43a; --bad:#ef6b6b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.5}
+.app{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:20px 0 40px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{padding:0 20px 16px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.brand b{display:block;font-size:15px}
+.brand span{color:var(--muted);font-size:12px}
+.grp{padding:12px 20px 4px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+nav a{display:flex;justify-content:space-between;gap:8px;padding:6px 20px;color:var(--fg);text-decoration:none;font-size:13.5px;border-left:3px solid transparent}
+nav a:hover{background:var(--soft)}
+nav a.on{background:var(--accent-soft);border-left-color:var(--accent);color:var(--accent);font-weight:600}
+nav a:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+main{padding-block:24px 60px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));min-width:0}
+.mobnav{display:none;margin-bottom:16px}
+.mobnav select{width:100%;padding:10px;font:inherit;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+.note{font-size:12px;color:var(--muted);background:var(--soft);border:1px dashed var(--line);border-radius:6px;padding:8px 12px;margin-bottom:18px}
+.crumb{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+h1{font-size:26px;margin:2px 0 6px;text-wrap:balance;letter-spacing:-.01em}
+.lead{color:var(--muted);max-width:70ch;margin:0 0 14px}
+.query{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.chip{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:4px 10px;color:var(--muted)}
+.chip b{color:var(--fg);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.card h3{font-size:13px;margin:0 0 12px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.card h3 small{font-weight:400;color:var(--muted)}
+.s12{grid-column:span 12}.s8{grid-column:span 8}.s6{grid-column:span 6}.s4{grid-column:span 4}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);grid-column:span 12}
+.kpi{padding:14px 16px;border-right:1px solid var(--line)}
+.kpi:last-child{border-right:0}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi .d{font-size:12px;font-variant-numeric:tabular-nums}
+.up{color:var(--good)}.dn{color:var(--bad)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.k{color:var(--accent);font-weight:500}
+.pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;font-weight:600;background:var(--soft);color:var(--muted)}
+.p-good{background:color-mix(in srgb,var(--good) 15%,transparent);color:var(--good)}
+.p-warn{background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn)}
+.p-bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.p-info{background:var(--accent-soft);color:var(--accent)}
+svg text{fill:var(--muted);font-family:var(--sans);font-size:11px}
+.gridl{stroke:var(--line);stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.bars .row{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:10px;align-items:center;font-size:13px;margin-bottom:8px}
+.bars .track{height:10px;background:var(--soft);border-radius:3px;overflow:hidden}
+.bars .fill{height:100%;border-radius:3px}
+.bars .val{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;min-width:48px;text-align:right}
+.donut{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.donut svg{flex:0 0 140px}
+.issues .it{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.issues .it:last-child{border-bottom:0}
+.sev{width:8px;height:28px;border-radius:2px}
+.gauge{text-align:center}
+.gauge .big{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.gauge small{color:var(--muted)}
+.geo{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:360px;margin:auto}
+.geo div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tcard{border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--soft)}
+.tcard b{display:block;margin-bottom:4px}
+.tcard ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:12.5px}
+.ad{border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:10px}
+.ad .u{font-size:12px;color:var(--muted)}
+.ad .t{color:var(--accent);font-size:15px;font-weight:500;margin:2px 0}
+.ad p{margin:0;font-size:13px;color:var(--muted)}
+.feed .it{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.feed .it:last-child{border-bottom:0}
+.feed .m{font-size:12px;color:var(--muted)}
+.pdf{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.page{aspect-ratio:1/1.3;border:1px solid var(--line);border-radius:4px;background:var(--panel);padding:10px;display:flex;flex-direction:column;gap:6px;max-width:100%}
+.page .ph{height:8px;background:var(--soft);border-radius:2px}
+.page .bl{flex:1;background:var(--accent-soft);border-radius:3px}
+.page b{font-size:12px}
+@media (max-width:980px){.s8,.s6,.s4{grid-column:span 12}}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr} aside{display:none} .mobnav{display:block}
+  main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .kpi{border-right:0;border-bottom:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:no-preference){.card,.kpis{animation:fade .25s ease-out}@keyframes fade{from{opacity:.6;transform:translateY(3px)}to{opacity:1;transform:none}}}
+</style>
+
+<div class="app">
+  <aside><div class="brand"><b>Relatórios Semrush</b><span>Simulação com dados fictícios</span></div><nav id="nav"></nav></aside>
+  <main>
+    <div class="mobnav"><label for="msel" class="crumb">Relatório</label><select id="msel"></select></div>
+    <div class="note">Simulação para estudo. Todos os números são inventados para o domínio fictício <b>lojaexemplo.com.br</b> e não vêm do Semrush. Layout próprio, sem relação oficial com a ferramenta.</div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<script>
+(function(){
+const fmt=n=>new Intl.NumberFormat('pt-BR').format(n);
+const cmp=n=>n>=1e6?(n/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':n>=1e3?(n/1e3).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':fmt(n);
+const brl=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const series=(n,base,vol,trend)=>{let v=base,a=[];for(let i=0;i<n;i++){v=Math.max(1,v*(1+trend)+(rnd()-.5)*vol*base);a.push(Math.round(v))}return a};
+const MESES=['dez','jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov'];
+const C=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)'];
+const DOM='lojaexemplo.com.br';
+const COMP=['concorrenteA.com.br','esportemax.com.br','corrida.shop','atletafit.com.br'];
+
+/* ---------- componentes ---------- */
+const kpis=a=>`<div class="kpis">${a.map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div>${k[2]?`<div class="d ${String(k[2]).startsWith('-')?'dn':'up'}">${k[2]}</div>`:''}</div>`).join('')}</div>`;
+const card=(t,body,s=12,sub='')=>`<div class="card s${s}"><h3>${t}${sub?`<small>${sub}</small>`:''}</h3>${body}</div>`;
+function line(sets,labels,names){
+  const W=640,H=210,P={l:44,r:10,t:10,b:24};
+  const max=Math.max(...sets.flat())*1.1, nice=Math.pow(10,Math.floor(Math.log10(max))); const top=Math.ceil(max/nice)*nice;
+  const x=i=>P.l+i*(W-P.l-P.r)/(labels.length-1), y=v=>H-P.b-v/top*(H-P.t-P.b);
+  let g='';for(let i=0;i<=4;i++){const v=top*i/4;g+=`<line class="gridl" x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${P.l-6}" y="${y(v)+4}" text-anchor="end">${cmp(Math.round(v))}</text>`}
+  labels.forEach((l,i)=>{g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${l}</text>`});
+  sets.forEach((s,k)=>{const pts=s.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+    if(k===0)g+=`<polygon points="${x(0)},${y(0)} ${pts} ${x(s.length-1)},${y(0)}" style="fill:${C[k]};opacity:.10"/>`;
+    g+=`<polyline points="${pts}" fill="none" style="stroke:${C[k]}" stroke-width="2"/><circle cx="${x(s.length-1)}" cy="${y(s[s.length-1])}" r="3.5" style="fill:${C[k]}"/>`});
+  return `<div class="tw"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="gráfico de linha">${g}</svg></div>`+(names?legend(names):'');
+}
+const legend=n=>`<div class="legend">${n.map((x,i)=>`<span><i style="background:${C[i%6]}"></i>${x}</span>`).join('')}</div>`;
+function vbars(vals,labels){
+  const W=640,H=190,P={l:40,r:10,t:10,b:24},max=Math.max(...vals)*1.15,bw=(W-P.l-P.r)/vals.length;
+  let g='';for(let i=0;i<=3;i++){const v=max*i/3,yy=H-P.b-(v/max)*(H-P.t-P.b);g+=`<line class="gridl" x1="${P.l}" x2="${W-P.r}" y1="${yy}" y2="${yy}"/><text x="${P.l-6}" y="${yy+4}" text-anchor="end">${cmp(Math.round(v))}</text>`}
+  vals.forEach((v,i)=>{const h=v/max*(H-P.t-P.b);g+=`<rect x="${P.l+i*bw+bw*.18}" y="${H-P.b-h}" width="${bw*.64}" height="${h}" rx="2" style="fill:${C[0]}"/><text x="${P.l+i*bw+bw/2}" y="${H-6}" text-anchor="middle">${labels[i]}</text>`});
+  return `<div class="tw"><svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg></div>`;
+}
+const bars=(items,suffix='')=>{const m=Math.max(...items.map(i=>i[1]));return `<div class="bars">${items.map((it,i)=>`<div class="row"><span>${it[0]}</span><div class="track"><div class="fill" style="width:${it[1]/m*100}%;background:${it[2]||C[i%6]}"></div></div><span class="val">${typeof it[1]==='number'&&!suffix?cmp(it[1]):it[1]+suffix}</span></div>`).join('')}</div>`};
+function donut(items,center){
+  const tot=items.reduce((a,b)=>a+b[1],0);let a0=-Math.PI/2,g='';const R=60,r=40,cx=70,cy=70;
+  items.forEach((it,i)=>{const a1=a0+it[1]/tot*Math.PI*2,lg=a1-a0>Math.PI?1:0;
+    const p=(a,rr)=>`${cx+rr*Math.cos(a)},${cy+rr*Math.sin(a)}`;
+    g+=`<path d="M${p(a0,R)} A${R},${R} 0 ${lg} 1 ${p(a1,R)} L${p(a1,r)} A${r},${r} 0 ${lg} 0 ${p(a0,r)}Z" style="fill:${it[2]||C[i%6]}"/>`;a0=a1});
+  if(center)g+=`<text x="70" y="75" text-anchor="middle" style="fill:var(--fg);font-size:18px;font-weight:600">${center}</text>`;
+  return `<div class="donut"><svg viewBox="0 0 140 140" width="140" height="140">${g}</svg><div class="legend" style="flex-direction:column;gap:6px">${items.map((it,i)=>`<span><i style="background:${it[2]||C[i%6]}"></i>${it[0]} · <b style="color:var(--fg)">${Math.round(it[1]/tot*100)}%</b></span>`).join('')}</div></div>`;
+}
+const table=(cols,rows)=>`<div class="tw"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i===0?' class="k"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const pill=(t,k='')=>`<span class="pill ${k?'p-'+k:''}">${t}</span>`;
+const issues=a=>`<div class="issues">${a.map(i=>`<div class="it"><div class="sev" style="background:var(--${i[0]})"></div><div>${i[1]}</div><b style="font-variant-numeric:tabular-nums">${fmt(i[2])}</b></div>`).join('')}</div>`;
+const gauge=(v,label,col='good')=>`<div class="gauge"><svg viewBox="0 0 140 80" width="180" style="max-width:100%"><path d="M10,70 A60,60 0 0 1 130,70" fill="none" style="stroke:var(--soft)" stroke-width="12"/><path d="M10,70 A60,60 0 0 1 130,70" fill="none" style="stroke:var(--${col})" stroke-width="12" stroke-dasharray="${v/100*188.5} 300"/></svg><div class="big">${v}${label.includes('%')?'%':''}</div><small>${label.replace('%','')}</small></div>`;
+const kd=v=>pill(v+'%',v>=70?'bad':v>=50?'warn':'good');
+const intent=t=>pill({I:'Informacional',C:'Comercial',T:'Transacional',N:'Navegacional'}[t],'info');
+const delta=v=>v>0?`<span class="up">▲ ${v}</span>`:v<0?`<span class="dn">▼ ${-v}</span>`:'<span style="color:var(--muted)">=</span>';
+
+const KW=['tênis de corrida','tênis feminino','tênis masculino corrida','melhor tênis para corrida','tênis amortecimento','meia de compressão','relógio gps corrida','tênis trail running','short de corrida','garrafa de hidratação','tênis para maratona','palmilha esportiva'];
+
+/* ---------- relatórios ---------- */
+const R=[
+['SEO','domain-overview','Visão geral do domínio','Resumo de autoridade, tráfego orgânico e pago, backlinks e principais concorrentes de um domínio.',
+ ()=>kpis([['Authority Score','48','+2'],['Tráfego orgânico','125,4 mil','+8,1%'],['Palavras-chave','18.240','+5,3%'],['Tráfego pago','3,2 mil','-4,0%'],['Backlinks','42,1 mil','+1,9%'],['Domínios de referência','2.318','+3,1%']])
+ +card('Tráfego orgânico × pago',line([series(12,90000,.08,.03),series(12,3500,.15,0)],MESES,['Orgânico','Pago']),8,'últimos 12 meses')
+ +card('Distribuição por país',donut([['Brasil',86],['Portugal',6],['EUA',4],['Outros',4]]),4)
+ +card('Principais palavras orgânicas',table(['Palavra-chave','Posição','Volume','CPC','Tráfego %'],KW.slice(0,6).map((k,i)=>[k,i+1+Math.floor(rnd()*4),fmt(Math.round(74000/(i+1))),brl(.8+rnd()*2),(18/(i+1)).toFixed(1)+'%'])),8)
+ +card('Distribuição de posições',bars([['Top 3',1240],['4–10',3180],['11–20',4420],['21–50',5210],['51–100',4190]]),4)
+ +card('Principais concorrentes orgânicos',table(['Domínio','Nível de concorrência','Palavras em comum','Tráfego'],COMP.map((d,i)=>[d,pill((80-i*12)+'%','info'),fmt(6200-i*1100),cmp(210000-i*45000)])),12)],
+
+['SEO','organic-research','Pesquisa orgânica','Todas as palavras-chave e páginas que trazem tráfego orgânico, com mudanças de posição e recursos da SERP.',
+ ()=>kpis([['Palavras-chave','18.240','+5,3%'],['Tráfego','125,4 mil','+8,1%'],['Custo do tráfego','R$ 182 mil','+6,2%'],['Novas','1.204',''],['Perdidas','-612','']])
+ +card('Posições orgânicas',table(['Palavra-chave','Intenção','Pos.','Dif.','Recursos SERP','Volume','KD','URL'],KW.map((k,i)=>{const p=1+Math.floor(rnd()*15);return [k,intent('CTCIC'[i%5]),p,delta(Math.round((rnd()-.4)*6)),['Snippet','Imagens','Vídeos','Pessoas também perguntam','Shopping'][i%5],fmt(Math.round(60000/(i+1)+800)),kd(30+Math.floor(rnd()*55)),'/'+k.replace(/ /g,'-').normalize('NFD').replace(/[̀-ͯ]/g,'')]})),12)
+ +card('Páginas com mais tráfego',bars([['/tenis-corrida',28400],['/blog/melhor-tenis-corrida',19300],['/tenis-feminino',12800],['/acessorios/relogios',8100],['/blog/treino-5k',6200]]),6)
+ +card('Mudanças de posição',bars([['Novas',1204,'var(--c2)'],['Melhoraram',2870,'var(--good)'],['Pioraram',1930,'var(--warn)'],['Perdidas',612,'var(--bad)']]),6)],
+
+['SEO','keyword-overview','Visão geral de palavra-chave','Métricas de uma palavra-chave: volume, dificuldade, CPC, intenção, tendência, variações e análise da SERP.',
+ ()=>`<div class="query"><span class="chip">palavra: <b>tênis de corrida</b></span></div>`
+ +kpis([['Volume (BR)','74.000',''],['Volume global','412 mil',''],['Dificuldade (KD)','72% · difícil',''],['CPC','R$ 1,85',''],['Densidade competitiva','1,00',''],['Intenção','Comercial','']])
+ +card('Tendência de busca',vbars([40,42,45,52,60,58,55,62,70,78,96,100],MESES),8,'interesse relativo')
+ +card('Recursos da SERP',bars([['Shopping',1],['Pessoas também perguntam',1],['Imagens',1],['Vídeos',1],['Avaliações',1]].map(x=>[x[0],'presente']),''),4)
+ +card('Variações',table(['Palavra-chave','Volume','KD'],[['tênis de corrida feminino',22200,61],['tênis de corrida masculino',18100,64],['tênis de corrida barato',9900,48],['tênis de corrida nike',8100,70],['tênis de corrida iniciante',5400,39]].map(r=>[r[0],fmt(r[1]),kd(r[2])])),6)
+ +card('Perguntas',table(['Pergunta','Volume'],[['qual o melhor tênis de corrida',6600],['como escolher tênis de corrida',2900],['quanto tempo dura um tênis de corrida',1300],['tênis de corrida serve para academia',880]].map(r=>[r[0],fmt(r[1])])),6)
+ +card('Análise da SERP',table(['Pos.','URL','Authority Score','Backlinks','Palavras'],[[1,'corrida.shop/tenis',61,'48 mil','12 mil'],[2,'esportemax.com.br/corrida',55,'31 mil','9,8 mil'],[3,DOM+'/tenis-corrida',48,'42 mil','18 mil'],[4,'revistarun.com.br/guia',52,'22 mil','4,1 mil']]),12)],
+
+['SEO','keyword-magic','Keyword Magic Tool','Banco de ideias de palavras-chave agrupadas por tema, com filtros de volume, KD, intenção e correspondência.',
+ ()=>`<div class="query"><span class="chip">semente: <b>tênis</b></span><span class="chip">correspondência: <b>ampla</b></span><span class="chip">resultados: <b>184.392</b></span></div>`
+ +card('Grupos',bars([['corrida',18420],['feminino',15210],['masculino',13980],['branco',8740],['nike',8120],['infantil',6430],['casual',5980]]),4)
+ +card('Palavras-chave',table(['Palavra-chave','Intenção','Volume','Tendência','KD','CPC','Resultados'],[['tênis branco feminino','T',40500],['tênis de corrida','C',74000],['tênis infantil','T',33100],['tênis casual masculino','T',14800],['tênis para academia','C',12100],['tênis confortável para trabalhar','I',4400],['tênis vegano','C',2900]].map(r=>[r[0],intent(r[1]),fmt(r[2]),'▁▂▃▅▆▇█'.slice(0,3+Math.floor(rnd()*4)),kd(25+Math.floor(rnd()*60)),brl(.5+rnd()*2.5),cmp(Math.round(rnd()*9e7))])),8)],
+
+['SEO','keyword-strategy','Keyword Strategy Builder','Agrupa palavras-chave em pilares e subpáginas (clusters) para montar a arquitetura de conteúdo.',
+ ()=>kpis([['Pilares','6',''],['Subpáginas','48',''],['Palavras-chave','1.312',''],['Volume total','684 mil','']])
+ +card('Pilares e clusters',table(['Pilar','Subpáginas','Palavras','Volume','KD médio','Intenção'],[['tênis de corrida',12,340,'214 mil',66,'C'],['treino de corrida',9,280,'128 mil',38,'I'],['acessórios de corrida',8,190,'96 mil',44,'T'],['maratona',7,180,'88 mil',41,'I'],['lesões de corredor',6,170,'82 mil',29,'I'],['nutrição esportiva',6,152,'76 mil',35,'I']].map(r=>[r[0],r[1],r[2],r[3],kd(r[4]),intent(r[5])])),12)],
+
+['SEO','keyword-gap','Keyword Gap','Compara as palavras-chave de até 5 domínios e mostra lacunas: faltantes, fracas, fortes, inexploradas e únicas.',
+ ()=>`<div class="query">${[DOM,...COMP.slice(0,3)].map((d,i)=>`<span class="chip"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${C[i]};margin-right:6px"></i><b>${d}</b></span>`).join('')}</div>`
+ +card('Resumo das lacunas',bars([['Em comum',4210],['Faltantes',2980,'var(--bad)'],['Fracas',1730,'var(--warn)'],['Fortes',1120,'var(--good)'],['Inexploradas',5640,'var(--c4)'],['Únicas',3910,'var(--c2)']]),5)
+ +card('Palavras faltantes',table(['Palavra-chave','Volume','KD',DOM,'concorrenteA','esportemax','corrida.shop'],[['tênis para pisada pronada',6600],['tênis carbono',4400],['tênis para fascite plantar',3600],['tênis de corrida largo',2400],['drop do tênis',1900]].map(r=>[r[0],fmt(r[1]),kd(30+Math.floor(rnd()*40)),'—',1+Math.floor(rnd()*9),1+Math.floor(rnd()*20),1+Math.floor(rnd()*30)])),7)],
+
+['SEO','backlink-gap','Backlink Gap','Domínios que linkam para concorrentes mas ainda não para você: lista de oportunidades de link building.',
+ ()=>card('Prospects',table(['Domínio de referência','AS',DOM,'concorrenteA','esportemax','corrida.shop'],[['revistarun.com.br',58],['blogdocorredor.com',42],['saudeemforma.com.br',51],['guiadamaratona.com.br',37],['portalesportivo.com',63],['nutrirun.com.br',29]].map(r=>[r[0],r[1],'—',fmt(Math.floor(rnd()*40)+1),fmt(Math.floor(rnd()*20)),fmt(Math.floor(rnd()*12))])),12)],
+
+['SEO','backlink-analytics','Backlink Analytics','Perfil completo de links: domínios de referência, novos e perdidos, âncoras, tipos de link e autoridade.',
+ ()=>kpis([['Authority Score','48',''],['Domínios de referência','2.318','+3,1%'],['Backlinks','42,1 mil','+1,9%'],['Tráfego mensal','125 mil',''],['IPs de referência','1.904','']])
+ +card('Domínios de referência',line([series(12,2000,.03,.013)],MESES),8)
+ +card('Atributos',donut([['Follow',71],['Nofollow',22],['UGC',4],['Patrocinado',3]]),4)
+ +card('Principais âncoras',table(['Âncora','Domínios','Backlinks'],[['lojaexemplo',412,'9,8 mil'],['tênis de corrida',188,'3,1 mil'],['clique aqui',140,'2,2 mil'],[DOM,121,'1,9 mil'],['veja mais',77,'860']]),6)
+ +card('Novos × perdidos (domínios)',vbars([42,51,38,60,72,55,48,66,70,58,63,80],MESES),6)],
+
+['SEO','backlink-audit','Backlink Audit','Classifica backlinks por toxicidade para remover ou rejeitar (disavow) links prejudiciais.',
+ ()=>card('Toxicidade geral',gauge(18,'Pontuação tóxica','warn'),4)
+ +card('Domínios por risco',donut([['Não tóxico',1902,'var(--good)'],['Potencialmente tóxico',326,'var(--warn)'],['Tóxico',90,'var(--bad)']]),8)
+ +card('Domínios para revisar',table(['Domínio','Toxicidade','Links','Marcadores','Ação'],[['seo-links-free.xyz',92,148,'Spam de rede, âncora exata'],['diretorio-top.info',81,64,'Site sem conteúdo'],['artigos-gratis.net',74,22,'Rede privada'],['blogspot-random.ru',66,9,'Idioma divergente']].map(r=>[r[0],pill(r[1],r[1]>75?'bad':'warn'),r[2],r[3],pill('Disavow','bad')])),12)],
+
+['SEO','link-building','Link Building Tool','Fluxo de prospecção: encontra sites, organiza contatos e acompanha o status do outreach.',
+ ()=>kpis([['Prospects','214',''],['Em contato','38',''],['Respondidos','12',''],['Links conquistados','7','']])
+ +card('Prospects',table(['Domínio','AS','Palavra-chave alvo','Contato','Status'],[['revistarun.com.br',58,'tênis de corrida','editor@…',pill('Link ativo','good')],['blogdocorredor.com',42,'treino 5k','contato@…',pill('Respondeu','info')],['saudeemforma.com.br',51,'meia de compressão','redacao@…',pill('E-mail enviado','warn')],['guiadamaratona.com.br',37,'tênis maratona','—',pill('Novo')]]),12)],
+
+['SEO','position-tracking','Rastreamento de posição','Monitoramento diário de posições de um conjunto de palavras-chave, por dispositivo e local, contra concorrentes.',
+ ()=>`<div class="query"><span class="chip">local: <b>São Paulo, SP</b></span><span class="chip">dispositivo: <b>Mobile</b></span><span class="chip">palavras rastreadas: <b>250</b></span></div>`
+ +kpis([['Visibilidade','14,8%','+1,2'],['Tráfego estimado','9.420','+6%'],['Posição média','11,6','+0,8'],['Top 3','34',''],['Top 10','92','']])
+ +card('Visibilidade × concorrentes',line([series(30,14,.05,.003),series(30,18,.04,0),series(30,10,.06,.004)],Array.from({length:30},(_,i)=>i%5===0?(i+1)+'/11':''),[DOM,'corrida.shop','esportemax.com.br']),12)
+ +card('Rankings',table(['Palavra-chave','Pos.','Dif.','Visibilidade','Volume','URL'],KW.slice(0,8).map((k,i)=>{const p=1+Math.floor(rnd()*20);return [k,p,delta(Math.round((rnd()-.4)*5)),(Math.max(0,30-p*1.5)).toFixed(1)+'%',fmt(Math.round(50000/(i+1))),'/'+i]})),8)
+ +card('Recursos da SERP conquistados',bars([['Snippet em destaque',6],['Pessoas também perguntam',14],['Imagens',22],['Avaliações',9],['Visão geral de IA',5]]),4)],
+
+['SEO','site-audit','Auditoria do site','Rastreia o site e lista erros técnicos de SEO, com pontuação de saúde e relatórios temáticos.',
+ ()=>card('Saúde do site',gauge(82,'Site Health %'),4)
+ +card('Páginas rastreadas',donut([['Saudáveis',3120,'var(--good)'],['Com problemas',740,'var(--warn)'],['Quebradas',58,'var(--bad)'],['Redirecionadas',212,'var(--c6)']],'4.130'),8)
+ +card('Relatórios temáticos',bars([['Rastreabilidade',91],['HTTPS',97],['Hreflang',100],['Core Web Vitals',68],['Links internos',84],['Marcação (schema)',72]],'%'),6)
+ +card('Principais problemas',issues([['bad','Páginas retornando 4xx',58],['bad','Títulos duplicados',143],['warn','Imagens sem atributo alt',612],['warn','Páginas lentas (LCP > 2,5 s)',204],['warn','Meta descriptions ausentes',97],['c6','Páginas com apenas um link interno',331]]),6)],
+
+['SEO','on-page-checker','On Page SEO Checker','Ideias de otimização por página: conteúdo, semântica, backlinks, UX e problemas técnicos.',
+ ()=>kpis([['Páginas analisadas','40',''],['Ideias totais','286',''],['Estratégia','12',''],['Recursos SERP','34',''],['Semântica','98','']])
+ +card('Páginas e ideias',table(['Página','Palavra-chave alvo','Pos. atual','Ideias','Potencial'],[['/tenis-corrida','tênis de corrida',3,14,pill('Alto','good')],['/tenis-feminino','tênis feminino',8,11,pill('Alto','good')],['/blog/melhor-tenis-corrida','melhor tênis para corrida',5,9,pill('Médio','warn')],['/acessorios/relogios','relógio gps corrida',12,16,pill('Médio','warn')]]),12)],
+
+['SEO','seo-writing','SEO Writing Assistant','Avalia um texto em tempo real: legibilidade, palavras-chave, tom de voz e originalidade.',
+ ()=>card('Pontuação geral',gauge(7.4*10,'Nota 7,4 / 10','good').replace('>74<','>7,4<'),4)
+ +card('Métricas',bars([['Legibilidade (Flesch)',62],['Palavras-chave usadas',8],['Originalidade',96],['Tom de voz (casual)',70]],''),8)
+ +card('Recomendações',issues([['warn','Inclua "tênis para pisada pronada" no texto',1],['warn','Aumente o texto para cerca de 1.600 palavras',1],['c6','Adicione um link para um domínio de autoridade',1],['good','Título dentro do tamanho recomendado',1]]),12)],
+
+['SEO','log-file','Log File Analyzer','Analisa os logs do servidor para ver como o Googlebot rastreia o site.',
+ ()=>kpis([['Hits do Googlebot','182 mil',''],['Páginas rastreadas','3.860',''],['Respostas 200','91%',''],['Erros 5xx','0,6%','']])
+ +card('Hits por dia',vbars(series(14,13000,.2,0),Array.from({length:14},(_,i)=>(i+17)+'')),8)
+ +card('Códigos de status',donut([['200',91,'var(--good)'],['301/302',6,'var(--c6)'],['404',2.4,'var(--warn)'],['5xx',.6,'var(--bad)']]),4)],
+
+['SEO','organic-insights','Organic Traffic Insights','Junta Google Analytics e Search Console para mostrar palavras "not provided" por página.',
+ ()=>card('Páginas de entrada',table(['Página','Usuários (GA)','Sessões','Cliques (GSC)','Impressões','Palavras'],[['/tenis-corrida','21.400','26.900','18.200','412 mil',1240],['/blog/melhor-tenis-corrida','14.100','16.300','12.400','288 mil',880],['/tenis-feminino','9.800','11.200','8.900','196 mil',610],['/blog/treino-5k','4.900','5.300','4.200','122 mil',340]]),12)],
+
+['SEO local','listing-management','Gestão de listagens','Sincroniza os dados da empresa em diretórios e mapas e mostra onde as informações estão erradas.',
+ ()=>kpis([['Diretórios','70',''],['Presença correta','58',''],['Com erro','8',''],['Ausente','4',''],['Nota média','4,6 ★','']])
+ +card('Status por diretório',table(['Diretório','Nome','Endereço','Telefone','Status'],[['Perfil da Empresa no Google','✓','✓','✓',pill('Sincronizado','good')],['Apple Maps','✓','✗','✓',pill('Divergente','warn')],['Bing Places','✓','✓','✓',pill('Sincronizado','good')],['Facebook','✓','✓','✗',pill('Divergente','warn')],['Waze','—','—','—',pill('Ausente','bad')]]),12)],
+
+['SEO local','map-rank','Map Rank Tracker','Grade geográfica com a posição no Google Maps para uma palavra-chave em cada ponto da cidade.',
+ ()=>{const cells=[];for(let r=0;r<7;r++)for(let c=0;c<7;c++){const d=Math.abs(r-3)+Math.abs(c-3);const p=Math.max(1,Math.round(d*2.2+rnd()*3));cells.push(p)}
+   const col=p=>p<=3?'var(--good)':p<=10?'var(--warn)':'var(--bad)';
+   return `<div class="query"><span class="chip">palavra: <b>loja de tênis</b></span><span class="chip">grade: <b>7×7 · 1 km</b></span></div>`
+   +kpis([['Posição média','6,4',''],['Share of Voice','23%',''],['Pontos no top 3','14 de 49','']])
+   +card('Grade de posições',`<div class="geo">${cells.map(p=>`<div style="background:${col(p)}">${p>20?'20+':p}</div>`).join('')}</div>`+legend(['1–3','4–10','11+']).replace(/var\(--c1\)/,'var(--good)').replace(/var\(--c2\)/,'var(--warn)').replace(/var\(--c3\)/,'var(--bad)'),7)
+   +card('Concorrentes no mapa',table(['Empresa','Posição média','Nota'],[['Loja Exemplo',6.4,'4,6'],['Esporte Max Paulista',4.1,'4,4'],['Corre Já Pinheiros',7.9,'4,8'],['Atleta Fit',9.2,'4,2']]),5)}],
+
+['SEO local','review-management','Gestão de avaliações','Centraliza avaliações de várias plataformas, com nota média, volume e respostas pendentes.',
+ ()=>kpis([['Nota média','4,6 ★','+0,1'],['Avaliações (30 d)','128','+22%'],['Respondidas','84%',''],['Sem resposta','21','']])
+ +card('Distribuição de notas',bars([['5 ★',412,'var(--good)'],['4 ★',138,'var(--c2)'],['3 ★',41,'var(--warn)'],['2 ★',14,'var(--c5)'],['1 ★',19,'var(--bad)']]),5)
+ +card('Últimas avaliações',`<div class="feed">${[['★★★★★','Atendimento excelente, me ajudaram a escolher o tênis certo para meia maratona.','Google · há 2 h'],['★★☆☆☆','Entrega atrasou 5 dias e ninguém respondeu no chat.','Google · há 1 d · '+pill('sem resposta','bad')],['★★★★☆','Bom preço, mas a loja estava cheia.','Facebook · há 3 d']].map(r=>`<div class="it"><b>${r[0]}</b> ${r[1]}<div class="m">${r[2]}</div></div>`).join('')}</div>`,7)],
+
+['Tráfego e mercado','traffic-analytics','Traffic Analytics','Estimativa de tráfego total do site (todas as fontes), engajamento, canais e audiência.',
+ ()=>kpis([['Visitas','412 mil','+9,4%'],['Visitantes únicos','268 mil','+7,1%'],['Páginas / visita','4,2',''],['Duração média','03:48',''],['Taxa de rejeição','41,3%','-1,8%']])
+ +card('Visitas por mês',line([series(12,330000,.06,.02)],MESES),8)
+ +card('Canais de tráfego',donut([['Busca orgânica',46],['Direto',24],['Social',12],['Pago',9],['Referência',6],['E-mail',3]]),4)
+ +card('Comparativo de concorrentes',table(['Domínio','Visitas','Únicos','Pág./visita','Duração','Rejeição'],[[DOM,'412 mil','268 mil',4.2,'03:48','41%'],...COMP.map(d=>[d,cmp(Math.round(2e5+rnd()*6e5)),cmp(Math.round(1e5+rnd()*3e5)),(3+rnd()*2).toFixed(1),'0'+Math.floor(2+rnd()*3)+':'+String(Math.floor(rnd()*60)).padStart(2,'0'),Math.round(35+rnd()*20)+'%'])]),12)],
+
+['Tráfego e mercado','market-explorer','Market Explorer','Visão do mercado: participação de cada player, crescimento, perfil de audiência e canais do nicho.',
+ ()=>kpis([['Tráfego do mercado','8,4 mi','+5,2%'],['Domínios no nicho','1.280',''],['Concentração','Média','']])
+ +card('Participação de mercado',donut([['corrida.shop',24],['esportemax.com.br',19],[DOM,12],['concorrenteA.com.br',9],['atletafit.com.br',6],['Outros',30]]),6)
+ +card('Audiência por faixa etária',bars([['18–24',18],['25–34',34],['35–44',27],['45–54',13],['55+',8]],'%'),6)
+ +card('Matriz de crescimento',table(['Domínio','Quadrante','Crescimento','Tráfego'],[['corrida.shop',pill('Líder','good'),'+4%','2,0 mi'],['esportemax.com.br',pill('Estabelecido','info'),'-2%','1,6 mi'],[DOM,pill('Em ascensão','warn'),'+18%','1,0 mi'],['atletafit.com.br',pill('Nicho'),'+1%','480 mil']]),12)],
+
+['Tráfego e mercado','eyeon','EyeOn','Acompanha as novidades dos concorrentes: posts novos, páginas novas e anúncios.',
+ ()=>card('Atividade recente',`<div class="feed">${[['corrida.shop','Nova página: /black-friday-tenis','Páginas · hoje'],['esportemax.com.br','Novo anúncio: "Tênis com até 50% OFF + frete grátis"','Anúncios · ontem'],['concorrenteA.com.br','Post: "Como escolher seu primeiro tênis de trilha"','Blog · 2 dias'],['corrida.shop','Instagram: lançamento da linha carbono','Social · 3 dias']].map(r=>`<div class="it"><b>${r[0]}</b> · ${r[1]}<div class="m">${r[2]}</div></div>`).join('')}</div>`,12)],
+
+['Conteúdo','topic-research','Topic Research','Gera subtemas, títulos e perguntas populares para um tema, com volume e dificuldade.',
+ ()=>`<div class="query"><span class="chip">tema: <b>corrida para iniciantes</b></span></div>`
+ +card('Subtemas',`<div class="cards">${[['Planilha de treino','Volume 22 mil · eficiência alta',['Planilha 5 km em 8 semanas','Treino intervalado para iniciantes','Quantas vezes correr por semana?']],['Respiração','Volume 9,9 mil',['Como respirar correndo','Dor lateral: o que é','Respirar pelo nariz ou boca?']],['Equipamento','Volume 18 mil',['Primeiro tênis de corrida','Precisa de relógio GPS?','Roupas para correr no frio']],['Alimentação','Volume 12 mil',['O que comer antes de correr','Gel de carboidrato vale a pena?','Hidratação em provas curtas']]].map(t=>`<div class="tcard"><b>${t[0]}</b><small style="color:var(--muted)">${t[1]}</small><ul>${t[2].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`,12)],
+
+['Conteúdo','brand-monitoring','Monitoramento de marca','Menções da marca na web e redes, com alcance, sentimento e fontes.',
+ ()=>kpis([['Menções','1.842','+14%'],['Alcance estimado','3,1 mi',''],['Sentimento positivo','68%',''],['Negativo','9%','']])
+ +card('Menções por dia',line([series(30,60,.4,.005)],Array.from({length:30},(_,i)=>i%5===0?(i+1)+'/11':'')),8)
+ +card('Sentimento',donut([['Positivo',68,'var(--good)'],['Neutro',23,'var(--c6)'],['Negativo',9,'var(--bad)']]),4)
+ +card('Menções recentes',`<div class="feed">${[['revistarun.com.br','"A Loja Exemplo lançou uma calculadora de pisada…"','Notícia · positivo'],['x.com/@corredor_sp','"Comprei na Loja Exemplo e chegou em 2 dias"','Social · positivo'],['reclameaqui','"Troca demorou mais de 15 dias"','Fórum · negativo']].map(r=>`<div class="it"><b>${r[0]}</b> ${r[1]}<div class="m">${r[2]}</div></div>`).join('')}</div>`,12)],
+
+['Conteúdo','content-audit','Auditoria e acompanhamento de conteúdo','Desempenho de artigos publicados: tráfego, compartilhamentos, backlinks e palavras ranqueadas.',
+ ()=>card('Artigos',table(['Artigo','Publicado','Sessões','Palavras ranqueadas','Backlinks','Shares','Status'],[['Melhor tênis para corrida 2026','02/2026','19.300',412,38,'1,2 mil',pill('Bom','good')],['Treino 5 km para iniciantes','05/2025','6.200',188,12,'640',pill('Bom','good')],['Como lavar tênis','11/2023','820',41,2,'90',pill('Reescrever','warn')],['Black Friday 2022','11/2022','40',3,0,'12',pill('Remover','bad')]]),12)],
+
+['Busca com IA','ai-visibility','Visibilidade em IA','Como a marca aparece em respostas de assistentes de IA: menções, citações, share of voice e prompts.',
+ ()=>kpis([['AI Visibility Score','41 / 100','+6'],['Menções','326','+19%'],['Citações (links)','88',''],['Share of voice','17%','+3 pp'],['Sentimento','Positivo','']])
+ +card('Menções por plataforma',bars([['ChatGPT',128],['Visão geral de IA (Google)',94],['Modo IA (Google)',46],['Perplexity',38],['Gemini',20]]),6)
+ +card('Share of voice nas respostas',donut([['corrida.shop',29],[DOM,17],['esportemax.com.br',15],['Outros',39]]),6)
+ +card('Prompts monitorados',table(['Prompt','Marca citada?','Posição na resposta','Fonte citada','Concorrente citado'],[['qual o melhor site para comprar tênis de corrida',pill('Sim','good'),'2º','/tenis-corrida','corrida.shop'],['tênis bom para iniciante até 500 reais',pill('Sim','good'),'4º','/blog/melhor-tenis-corrida','esportemax'],['onde comprar relógio GPS barato',pill('Não','bad'),'—','—','corrida.shop'],['loja de corrida com troca grátis',pill('Não','bad'),'—','—','atletafit']]),12)],
+
+['Publicidade','advertising-research','Advertising Research','Palavras-chave em que o domínio anuncia, textos dos anúncios, posições e custo estimado.',
+ ()=>kpis([['Palavras pagas','412','-4%'],['Tráfego pago','3,2 mil',''],['Custo estimado','R$ 6,9 mil',''],['Anúncios únicos','58','']])
+ +card('Palavras-chave pagas',table(['Palavra-chave','Pos.','Volume','CPC','Tráfego %','URL'],[['tênis de corrida promoção',1,9900,2.1,'22%'],['comprar tênis de corrida',2,6600,1.9,'14%'],['loja de corrida',1,3600,1.4,'11%'],['tênis carbono preço',3,1900,2.6,'6%']].map(r=>[r[0],r[1],fmt(r[2]),brl(r[3]),r[4],'/ofertas'])),7)
+ +card('Textos de anúncio',`${[['Tênis de Corrida | Até 40% OFF Hoje','Frete grátis acima de R$ 199. Troca em 30 dias. Parcelamento em 10x sem juros.'],['Loja de Corrida Online | Lojaexemplo','Mais de 300 modelos. Ajuda para escolher pela sua pisada.']].map(a=>`<div class="ad"><div class="u">Patrocinado · ${DOM}</div><div class="t">${a[0]}</div><p>${a[1]}</p></div>`).join('')}`,5)],
+
+['Publicidade','ppc-keyword','PPC Keyword Tool','Monta campanhas e grupos de anúncios a partir de listas de palavras-chave, com negativas cruzadas.',
+ ()=>card('Grupos de anúncios',table(['Grupo','Palavras','Volume','CPC médio','Negativas'],[['Tênis corrida feminino',42,'64 mil',brl(1.72),8],['Tênis corrida masculino',38,'58 mil',brl(1.81),7],['Relógios GPS',24,'31 mil',brl(2.34),5],['Acessórios',51,'22 mil',brl(.94),12]]),12)],
+
+['Publicidade','pla-research','PLA Research','Anúncios de produto (Google Shopping) dos concorrentes: produtos, preços e palavras que acionam.',
+ ()=>card('Anúncios de produto',table(['Produto','Domínio','Preço','Palavras que acionam','Pos.'],[['Tênis Run Pro 3 Masculino','corrida.shop','R$ 649,90',184,1],['Tênis Leve Flow Feminino',DOM,'R$ 499,90',122,2],['Relógio GPS Trail X','esportemax.com.br','R$ 1.299,00',76,1],['Meia Compressão Elite',DOM,'R$ 89,90',41,3]]),12)],
+
+['Publicidade','ads-launch','Lançamento de anúncios','Cria e acompanha campanhas no Google e Meta com orçamento, cliques e conversões.',
+ ()=>kpis([['Investimento','R$ 12,4 mil',''],['Cliques','8.910','+11%'],['CPC médio','R$ 1,39',''],['Conversões','312','+7%'],['ROAS','5,8×','']])
+ +card('Campanhas',table(['Campanha','Rede','Status','Orçamento/dia','Cliques','Conv.','CPA'],[['Black Friday Tênis','Google Search',pill('Ativa','good'),'R$ 250',3120,128,brl(22.4)],['Remarketing','Meta',pill('Ativa','good'),'R$ 120',2840,96,brl(14.9)],['Shopping Acessórios','Google Shopping',pill('Limitada','warn'),'R$ 80',1950,58,brl(19.1)],['Marca','Google Search',pill('Pausada'),'R$ 40',1000,30,brl(9.8)]]),12)],
+
+['Social','social-tracker','Social Tracker','Compara presença dos concorrentes em redes sociais: seguidores, frequência e engajamento.',
+ ()=>card('Seguidores no Instagram',line([series(12,48000,.02,.02),series(12,92000,.02,.01),series(12,61000,.02,.012)],MESES,['Loja Exemplo','corrida.shop','esportemax']),8)
+ +card('Taxa de engajamento',bars([['Loja Exemplo',3.4],['corrida.shop',2.1],['esportemax',1.8],['atletafit',2.9]],'%'),4)
+ +card('Comparativo',table(['Perfil','Rede','Seguidores','Posts/semana','Engajamento'],[['Loja Exemplo','Instagram','62 mil',5,'3,4%'],['Loja Exemplo','TikTok','18 mil',3,'6,1%'],['corrida.shop','Instagram','108 mil',9,'2,1%'],['esportemax','Instagram','74 mil',6,'1,8%']]),12)],
+
+['Social','social-analytics','Social Analytics','Desempenho dos seus próprios perfis: alcance, impressões, interações e melhores posts.',
+ ()=>kpis([['Alcance','284 mil','+12%'],['Impressões','612 mil',''],['Interações','21,4 mil','+8%'],['Novos seguidores','1.912','']])
+ +card('Interações por dia da semana',vbars([2400,3100,2900,3600,4100,3300,2000],['seg','ter','qua','qui','sex','sáb','dom']),7)
+ +card('Melhores posts',table(['Post','Formato','Alcance','Interações'],[['Teste do tênis carbono','Reels','48 mil','4,1 mil'],['5 erros de iniciante','Carrossel','31 mil','2,8 mil'],['Bastidores da loja','Stories','12 mil','640']]),5)],
+
+['Relatórios','my-reports','Meus relatórios (PDF)','Monta relatórios em PDF com widgets de qualquer ferramenta, com marca própria e envio agendado.',
+ ()=>`<div class="query"><span class="chip">modelo: <b>Relatório mensal de SEO</b></span><span class="chip">envio: <b>todo dia 1º</b></span><span class="chip">formato: <b>PDF com logo</b></span></div>`
+ +card('Páginas do relatório',`<div class="pdf">${['Capa','Visão geral do domínio','Posições rastreadas','Saúde do site','Backlinks','Tráfego (GA4)','Visibilidade em IA','Próximos passos'].map(t=>`<div class="page"><b>${t}</b><div class="ph"></div><div class="ph" style="width:60%"></div><div class="bl"></div></div>`).join('')}</div>`,12)],
+];
+
+/* ---------- navegação ---------- */
+const nav=document.getElementById('nav'),sel=document.getElementById('msel'),view=document.getElementById('view');
+let g='',navH='',selH='';
+R.forEach(r=>{if(r[0]!==g){g=r[0];navH+=`<div class="grp">${g}</div>`;selH+=(selH?'</optgroup>':'')+`<optgroup label="${g}">`}
+  navH+=`<a href="#${r[1]}" data-id="${r[1]}">${r[2]}</a>`;selH+=`<option value="${r[1]}">${r[2]}</option>`});
+nav.innerHTML=navH;sel.innerHTML=selH+'</optgroup>';
+sel.addEventListener('change',()=>{location.hash=sel.value});
+function show(){
+  const id=location.hash.slice(1),r=R.find(x=>x[1]===id)||R[0];seed=7+R.indexOf(r)*31;
+  view.innerHTML=`<div class="crumb">${r[0]}</div><h1>${r[2]}</h1><p class="lead">${r[3]}</p>`
+    +(r[4].toString().includes('class="query"')?'':`<div class="query"><span class="chip">domínio: <b>${DOM}</b></span><span class="chip">base: <b>Brasil · Google</b></span><span class="chip">período: <b>nov 2026</b></span></div>`)
+    +`<div class="grid">${r[4]()}</div>`;
+  nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.id===r[1]));sel.value=r[1];
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',show);show();
+})();
+</script>
