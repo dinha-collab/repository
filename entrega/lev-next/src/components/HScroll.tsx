@@ -34,11 +34,13 @@ export default function HScroll({ head, children, after, label }: Props) {
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => setProgress(self.progress),
+          onToggle: (self) => document.body.classList.toggle("pinning", self.isActive),
         },
       });
       root.current?.classList.add("is-pinned");
       return () => {
         root.current?.classList.remove("is-pinned");
+        document.body.classList.remove("pinning");
         setProgress(0);
       };
     });

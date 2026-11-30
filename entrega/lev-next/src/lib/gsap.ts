@@ -13,10 +13,9 @@ if (typeof window !== "undefined") {
 /** Media queries usadas por todas as animações. */
 export const MQ = {
   motion: "(prefers-reduced-motion: no-preference)",
-  desktop: "(min-width: 901px) and (prefers-reduced-motion: no-preference)",
-  mobile: "(max-width: 900px) and (prefers-reduced-motion: no-preference)",
-  /** telas onde vale prender a seção: largas e com altura suficiente para o bloco caber */
-  pin: "(min-width: 901px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)",
+  /** telas onde a rolagem prende a seção (inclui o painel do artefato, que é mais baixo que uma janela cheia) */
+  desktop: "(min-width: 700px) and (min-height: 480px) and (prefers-reduced-motion: no-preference)",
+  pin: "(min-width: 700px) and (min-height: 480px) and (prefers-reduced-motion: no-preference)",
 } as const;
 
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;

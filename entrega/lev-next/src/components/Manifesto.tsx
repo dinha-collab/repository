@@ -15,8 +15,12 @@ export default function Manifesto() {
       gsap.set(w, { opacity: 0.16 });
       gsap.to(w, { opacity: 1, ease: "none", stagger: 0.12, scrollTrigger: { trigger, scrub: 0.4, ...vars } });
     };
-    mm.add(MQ.desktop, () => read(q(".mani-pin")[0], { start: "center center", end: "+=85%", pin: true, anticipatePin: 1 }));
-    mm.add(MQ.mobile, () => read(q(".mani")[0], { start: "top 82%", end: "bottom 48%" }));
+    mm.add({ pin: MQ.pin, motion: MQ.motion }, (ctx) => {
+      const { pin, motion } = ctx.conditions as { pin: boolean; motion: boolean };
+      if (!motion) return;
+      if (pin) read(q(".mani-pin")[0], { start: "center center", end: "+=85%", pin: true, anticipatePin: 1 });
+      else read(q(".mani")[0], { start: "top 82%", end: "bottom 48%" });
+    });
   });
 
   return (
